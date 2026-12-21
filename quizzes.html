@@ -461,7 +461,7 @@
                 <button type="button" id="btn-review-back-bottom" class="btn btn--secondary btn-quiz-nav">
                   Back to Results
                 </button>
-                <button type="button" id="btn-review-next" class="btn btn--secondary btn-quiz-nav">
+                <button type="button" id="btn-review-next" class="btn btn--secondary btn-quiz-nav" data-no-auto-translate="true">
                   Next Question &rarr;
                 </button>
               </div>
@@ -1622,7 +1622,13 @@
         const selfPacedText = isSi ? 'ස්වයං අධ්‍යයනය' : 'Self-paced';
         const subDisplay = isSi ? (quiz.subjectKey === 'science' ? 'විද්‍යාව' : 'ගණිතය') : quiz.subject;
         const diffDisplay = isSi ? (quiz.difficulty === 'Easy' ? 'පහසු' : quiz.difficulty === 'Medium' ? 'මධ්‍යස්ථ' : 'අභියෝගාත්මක') : quiz.difficulty;
-        const durationText = isSi ? quiz.duration.replace(/min/g, 'මිනි.').replace(/~/g, 'දළ වශයෙන් මිනි. ') : quiz.duration;
+        const rawDur = quiz.duration;
+        const mins = typeof rawDur === 'number'
+          ? rawDur
+          : parseInt(String(rawDur || '').replace(/[^0-9]/g, ''), 10) || 0;
+        const durationHtml = mins > 0
+          ? `<span class="meta-item whitespace-nowrap"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${isSi ? `මිනි. ${mins}` : `${mins} min`}</span>`
+          : '';
         const quizTitle = (isSi && quiz.titleSi) ? quiz.titleSi : ((isSi && window.MansalaLang) ? window.MansalaLang.t(quiz.title) : quiz.title);
         const quizDesc = (isSi && quiz.descSi) ? quiz.descSi : ((isSi && window.MansalaLang) ? window.MansalaLang.t(quiz.desc) : quiz.desc);
         const topicDisplay = (isSi && quiz.topicSi) ? quiz.topicSi : ((isSi && window.MansalaLang) ? window.MansalaLang.t(quiz.topic) : quiz.topic);
@@ -1640,7 +1646,7 @@
             <p class="quiz-card__desc">${quizDesc}</p>
             <div class="quiz-card__info">
               <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> ${qCountText}</span>
-              <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${durationText}</span>
+              ${durationHtml}
               <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> ${selfPacedText}</span>
             </div>
             <div class="quiz-card__footer">
@@ -2105,8 +2111,14 @@
         reviewSolutionText.innerHTML = escapeHtml(displayedExp);
 
         // Review Navigation Buttons
+        const isLast = qIdx >= total - 1;
         btnReviewPrev.disabled = qIdx === 0;
-        btnReviewNext.disabled = qIdx === total - 1;
+        btnReviewNext.disabled = false;
+        btnReviewNext.innerHTML = isLast
+          ? (isSi ? 'ප්‍රතිඵල වෙත ආපසු' : 'Back to Results')
+          : (isSi ? 'ඊළඟ ප්‍රශ්නය &rarr;' : 'Next Question &rarr;');
+        btnReviewNext.classList.toggle('btn--primary', isLast);
+        btnReviewNext.classList.toggle('btn--secondary', !isLast);
       }
 
       // Review Navigation Controls
@@ -2122,6 +2134,8 @@
         if (quiz && state.reviewQuestionIndex < quiz.questions.length - 1) {
           state.reviewQuestionIndex++;
           renderReviewQuestion();
+        } else {
+          switchStage('results');
         }
       });
 
@@ -2227,6 +2241,11 @@
 
       window.addEventListener('mansala:langchange', () => {
         renderExploreQuizzes();
+        if (state.currentStage === 'review' && state.activeQuiz) {
+          renderReviewQuestion();
+        } else if (state.currentStage === 'active' && state.activeQuiz && typeof renderActiveQuestion === 'function') {
+          renderActiveQuestion();
+        }
       });
 
     })();

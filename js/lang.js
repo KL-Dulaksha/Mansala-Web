@@ -1117,6 +1117,7 @@
     // 0. Elements with explicit data-en / data-si
     const translatables = root.querySelectorAll ? root.querySelectorAll('[data-en][data-si]') : [];
     translatables.forEach(el => {
+      if (el.closest('[data-no-auto-translate="true"]')) return;
       const target = isSi ? el.getAttribute('data-si') : el.getAttribute('data-en');
       if (target !== null && target !== undefined) {
         const dot = el.querySelector('.pill-dot');
@@ -1135,9 +1136,9 @@
     const blockElements = root.querySelectorAll ? root.querySelectorAll(blockSelectors) : [];
     
     blockElements.forEach(el => {
-      // Skip if already handled by data-en / data-si
+      // Skip if already handled by data-en / data-si or marked dynamic
       if (el.hasAttribute('data-en') && el.hasAttribute('data-si')) return;
-      if (el.closest('.lang-toggle-btn')) return;
+      if (el.closest('.lang-toggle-btn') || el.closest('[data-no-auto-translate="true"]')) return;
 
       // CRITICAL FIX: If element contains an <a> tag or interactive elements, do NOT replace innerHTML at the container level!
       // Otherwise, setting innerHTML will destroy the <a> tags, making links disappear / unclickable.
@@ -1165,7 +1166,7 @@
         if (tag === 'script' || tag === 'style' || tag === 'noscript' || tag === 'code' || tag === 'svg' || tag === 'path') {
           return NodeFilter.FILTER_REJECT;
         }
-        if (parent.closest('.lang-toggle-btn')) {
+        if (parent.closest('.lang-toggle-btn') || parent.closest('[data-no-auto-translate="true"]')) {
           return NodeFilter.FILTER_REJECT;
         }
         // If parent block was already translated at block level, skip its children
@@ -1299,6 +1300,9 @@
     getLanguage: getSavedLanguage,
     setLanguage: applyLanguage,
     toggleLanguage: toggleLanguage,
+    t: function(str) {
+      return TRANSLATIONS[norm(str)] || str;
+    },
     translate: function(el) {
       translateSubtree(el || document.body, getSavedLanguage() === 'si');
     }

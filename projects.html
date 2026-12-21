@@ -182,7 +182,7 @@
 
         <!-- Result Info Bar for Upcoming Campaigns -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-          <span id="upcomingCountBadge" class="results-count-badge">Showing 1–6 of 11 upcoming campaigns</span>
+          <span id="upcomingCountBadge" class="results-count-badge" data-no-auto-translate="true">Showing 1–6 of 11 upcoming campaigns</span>
           <span style="font-size: 0.82rem; color: var(--clr-text-muted);">Max 6 campaigns per page</span>
         </div>
 
@@ -272,7 +272,7 @@
 
         <!-- Search Status / Results Count Indicator -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
-          <span id="pastCountBadge" class="results-count-badge">Showing 1–6 of 14 completed projects</span>
+          <span id="pastCountBadge" class="results-count-badge" data-no-auto-translate="true">Showing 1–6 of 14 completed projects</span>
           <span style="font-size: 0.82rem; color: var(--clr-text-muted);">Max 6 projects per page</span>
         </div>
 
@@ -341,7 +341,7 @@
                 <svg class="lucide lucide-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <span data-en="How to Transfer" data-si="මුදල් තැන්පත් කරන්නේ කෙසේද?">How to Transfer</span>
               </div>
-              <p style="margin: 0;" data-en="Make a direct bank deposit or mobile/online transfer to the account above, and attach the transfer receipt or screen capture on the right." data-si="ඉහත ගිණුමට ඕනෑම බැංකුවකින් මුදල් තැන්පත් කර ලබාගත් රිසිට්පත හෝ ස්ක්‍රීන්ෂොට් එක දකුණුපසින් අප වෙත යොමු කරන්න.">
+              <p style="margin: 0; color: #E2E8F0;" data-en="Make a direct bank deposit or mobile/online transfer to the account above, and attach the transfer receipt or screen capture on the right." data-si="ඉහත ගිණුමට ඕනෑම බැංකුවකින් මුදල් තැන්පත් කර ලබාගත් රිසිට්පත හෝ ස්ක්‍රීන්ෂොට් එක දකුණුපසින් අප වෙත යොමු කරන්න.">
                 Make a direct bank deposit or mobile/online transfer to the account above, and attach the transfer receipt or screen capture on the right.
               </p>
             </div>
@@ -1542,9 +1542,17 @@
     }
 
     function renderUpcomingSection() {
-      // Re-read from MansalaDB to reflect admin dashboard changes
+      currentLanguage = (window.MansalaLang && typeof window.MansalaLang.getLanguage === 'function')
+        ? window.MansalaLang.getLanguage()
+        : currentLanguage;
+      // Re-read from MansalaDB once hydrated so we never wipe fallback before load
       if (typeof MansalaDB !== 'undefined' && typeof MansalaDB.getUpcomingProjects === 'function') {
-        UPCOMING_PROJECTS = MansalaDB.getUpcomingProjects(null, { public: true });
+        const liveUpcoming = MansalaDB.getUpcomingProjects(null, { public: true });
+        if (MansalaDB.isReady || (Array.isArray(liveUpcoming) && liveUpcoming.length > 0)) {
+          if (Array.isArray(liveUpcoming) && liveUpcoming.length > 0) {
+            UPCOMING_PROJECTS = liveUpcoming;
+          }
+        }
       }
       const container = document.getElementById('upcomingGridContainer');
       const paginationNav = document.getElementById('upcomingPagination');
@@ -1553,14 +1561,13 @@
 
       const filteredList = getFilteredUpcomingProjects();
       const totalItems = filteredList.length;
-      const totalPages = Math.ceil(totalItems / CARDS_PER_PAGE);
+      const pageSize = CARDS_PER_PAGE;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
-      if (upcomingCurrentPage > totalPages && totalPages > 0) {
-        upcomingCurrentPage = 1;
-      }
+      upcomingCurrentPage = Math.min(Math.max(1, upcomingCurrentPage), totalPages);
 
-      const startIndex = (upcomingCurrentPage - 1) * CARDS_PER_PAGE;
-      const endIndex = Math.min(startIndex + CARDS_PER_PAGE, totalItems);
+      const startIndex = (upcomingCurrentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, totalItems);
       const pagedProjects = filteredList.slice(startIndex, endIndex);
 
       // Update Result Count Badge
@@ -1597,8 +1604,10 @@
 
       // Render Cards
       container.innerHTML = pagedProjects.map(proj => {
-        const percent = Math.min(100, Math.round((proj.raisedAmount / proj.targetAmount) * 100));
-        const needed = Math.max(0, proj.targetAmount - proj.raisedAmount);
+        const raisedVal = Number(proj.raisedAmount) || 0;
+        const targetVal = Number(proj.targetAmount) || 0;
+        const percent = targetVal > 0 ? Math.min(100, Math.round((raisedVal / targetVal) * 100)) : 0;
+        const needed = Math.max(0, targetVal - raisedVal);
         const cat = proj.category || 'seminar';
         const catLabelText = (isSi && proj.categoryLabelSi) ? proj.categoryLabelSi : (proj.categoryLabel || (cat === 'relief' ? 'Disaster & Flood Relief' : (cat === 'school-aid' ? 'School Aid & Donations' : 'School Seminar')));
         const beneficiaryDisplay = (isSi && proj.beneficiaryTextSi) ? proj.beneficiaryTextSi : (proj.beneficiaryText || `${proj.targetStudents} ${isSi ? 'සා/පෙළ සිසුන්' : 'Students Target'}`);
@@ -1621,7 +1630,7 @@
               <h3 class="upcoming-card-title">${(isSi && proj.schoolNameSi) ? proj.schoolNameSi : (proj.schoolName || proj.school || "Community Cause")}</h3>
 
               <div class="upcoming-meta-row">
-                <span class="upcoming-meta-item">
+                <span class="upcoming-meta-item whitespace-nowrap">
                   <svg class="lucide lucide-calendar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
                   ${proj.date}
                 </span>
@@ -1639,17 +1648,15 @@
               <div class="funding-progress-box">
                 <div class="funding-progress-header">
                   <div class="funding-amounts">
-                    <strong>Rs. ${proj.raisedAmount.toLocaleString()}</strong> 
-                    ${isSi ? 'එකතු විය / ඉලක්කය' : 'Raised of'} 
-                    Rs. ${proj.targetAmount.toLocaleString()}
+                    <span class="whitespace-nowrap"><strong>${isSi ? 'රු.' : 'Rs.'} ${raisedVal.toLocaleString()}</strong> / ${targetVal.toLocaleString()}</span>
                   </div>
-                  <span class="funding-percent-badge">${percent}% ${isSi ? 'සම්පූර්ණයි' : 'Funded'}</span>
+                  <span class="funding-percent-badge whitespace-nowrap">${percent}% ${isSi ? 'සම්පූර්ණයි' : 'Funded'}</span>
                 </div>
                 <div class="progress-bar-wrap" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-label="Campaign Funding Progress">
                   <div class="progress-bar-fill" style="width: ${percent}%;"></div>
                 </div>
                 <div class="funding-progress-footer">
-                  <span>${isSi ? 'තව අවශ්‍ය මුදල' : 'Remaining Needed'}: Rs. ${needed.toLocaleString()}</span>
+                  <span class="whitespace-nowrap">${isSi ? `තව රු. ${needed.toLocaleString()}` : `Rs. ${needed.toLocaleString()} left`}</span>
                   <span>${beneficiaryShortDisplay}</span>
                 </div>
               </div>
@@ -1692,8 +1699,9 @@
       const btn = e.target.closest('button[data-page]');
       if (!btn || btn.disabled || btn.classList.contains('is-active')) return;
 
+      const totalPages = Math.max(1, Math.ceil(getFilteredUpcomingProjects().length / CARDS_PER_PAGE));
       const targetPage = parseInt(btn.getAttribute('data-page'), 10);
-      if (!isNaN(targetPage) && targetPage >= 1) {
+      if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages) {
         upcomingCurrentPage = targetPage;
         renderUpcomingSection();
 
@@ -1729,9 +1737,17 @@
     }
 
     function renderPastSection() {
-      // Re-read from MansalaDB to reflect admin dashboard changes
+      currentLanguage = (window.MansalaLang && typeof window.MansalaLang.getLanguage === 'function')
+        ? window.MansalaLang.getLanguage()
+        : currentLanguage;
+      // Re-read from MansalaDB once hydrated so we never wipe fallback before load
       if (typeof MansalaDB !== 'undefined' && typeof MansalaDB.getPastProjects === 'function') {
-        PAST_PROJECTS = MansalaDB.getPastProjects(null, { public: true });
+        const livePast = MansalaDB.getPastProjects(null, { public: true });
+        if (MansalaDB.isReady || (Array.isArray(livePast) && livePast.length > 0)) {
+          if (Array.isArray(livePast) && livePast.length > 0) {
+            PAST_PROJECTS = livePast;
+          }
+        }
       }
       const container = document.getElementById('pastGridContainer');
       const paginationNav = document.getElementById('pastPagination');
@@ -1804,7 +1820,7 @@
                 </div>
                 <h3 class="past-card-school">${(isSi && proj.schoolNameSi) ? proj.schoolNameSi : (proj.schoolName || proj.school || "Community Project")}</h3>
                 <div class="past-card-meta">
-                  <span style="display: inline-flex; align-items: center; gap: 4px;">
+                  <span class="whitespace-nowrap" style="display: inline-flex; align-items: center; gap: 4px;">
                     <svg class="lucide lucide-calendar" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
                     ${proj.dateHeld}
                   </span>

@@ -6668,12 +6668,14 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .funding-amounts {
   font-size: 0.85rem;
   color: var(--clr-text);
+  white-space: nowrap;
 }
 
 .funding-amounts strong {
@@ -6689,6 +6691,7 @@ body {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--clr-accent-ink);
+  white-space: nowrap;
 }
 
 /* Section Scroll-Margin-Top for Sticky Navbar Clearance on Pagination Clicks */
@@ -6741,9 +6744,14 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-top: 6px;
   font-size: 0.78rem;
   color: var(--clr-text-muted);
+}
+
+.whitespace-nowrap {
+  white-space: nowrap;
 }
 
 /* Endorsement & Transparency Callout Banner */
@@ -9015,8 +9023,15 @@ body {
   padding: 12px;
   margin-top: 6px;
   font-size: 0.78rem;
-  color: #CBD5E1;
+  color: #E2E8F0;
   line-height: 1.5;
+}
+
+.bank-transfer-instructions p,
+.bank-transfer-instructions li,
+.bank-transfer-instructions ol,
+.bank-transfer-instructions ul {
+  color: #E2E8F0;
 }
 
 .project-detail-desc {

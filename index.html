@@ -804,7 +804,13 @@
       const q = quizzes[0];
       const subKey = q.subjectKey === 'maths' ? 'maths' : 'science';
       const qCount = q.questionsCount || (q.questions ? q.questions.length : 5);
-      const qDuration = q.duration || '~15 min';
+      const rawDur = q.duration;
+      const mins = typeof rawDur === 'number'
+        ? rawDur
+        : parseInt(String(rawDur || '').replace(/[^0-9]/g, ''), 10) || 0;
+      const durationLi = mins > 0
+        ? `<li>${isSi ? 'කාලය:' : 'Duration:'} ${isSi ? `මිනි. ${mins}` : `${mins} min`}</li>`
+        : '';
 
       container.innerHTML = `
         <div class="quiz-card card--featured">
@@ -817,7 +823,7 @@
             <h3>${escapeHtml(q.title)} — ${isSi ? 'පුහුණු ප්‍රශ්නාවලිය' : 'Quick Review Quiz'}</h3>
             <p>${escapeHtml(q.desc)}</p>
             <ul class="text-sm text-mid" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px;">
-              <li>${isSi ? 'කාලය:' : 'Duration:'} ${escapeHtml(qDuration)}</li>
+              ${durationLi}
               <li>${qCount} ${isSi ? 'බහුවරණ ප්‍රශ්න' : 'multiple-choice questions'}</li>
               <li>${isSi ? 'ක්ෂණික ලකුණු සහ පැහැදිලි කිරීම්' : 'Instant results & worked explanations'}</li>
             </ul>
