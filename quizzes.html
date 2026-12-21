@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=4.5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>if (typeof lucide === 'undefined') { document.write('<script src="js/lucide.js"><\/script>'); }</script>
 </head>
@@ -130,15 +133,70 @@
       <section id="stage-explore" class="quiz-stage is-visible">
         <div class="container">
           
-          <!-- Category Tabs & Discovery Bar -->
-          <div class="quiz-discovery-bar mt-4">
-            <div class="quiz-category-pills" role="tablist" aria-label="Quiz category selection">
-              <button type="button" class="quiz-cat-pill is-active" data-subject="all" role="tab" aria-selected="true">All Quizzes</button>
-              <button type="button" class="quiz-cat-pill" data-subject="science" role="tab" aria-selected="false">Science</button>
-              <button type="button" class="quiz-cat-pill" data-subject="mathematics" role="tab" aria-selected="false">Mathematics</button>
+          <!-- Search & Filter Bar (Matches Learning Resources Design) -->
+          <div class="resources-search-container quiz-search-section">
+            <div class="search-bar-row">
+              <div class="search-input-wrapper">
+                <svg class="lucide lucide-search search-input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+                <input
+                  type="text"
+                  id="quiz-search"
+                  class="search-input-field"
+                  placeholder="Search quizzes by topic, subject, or grade..."
+                  aria-label="Search quizzes by topic, subject, or grade"
+                  autocomplete="off"
+                >
+                <button
+                  type="button"
+                  id="quiz-search-clear"
+                  class="search-clear-btn"
+                  title="Clear search"
+                  aria-label="Clear search"
+                  style="display: none;"
+                >&times;</button>
+              </div>
             </div>
+
+            <div class="quick-filter-strip" aria-label="Quiz filter options">
+              <div class="quick-filter-group">
+                <span class="quick-filter-label" data-en="Subject:" data-si="විෂය:">Subject:</span>
+                <div class="filter-pills-wrap quiz-category-pills" data-quiz-filter="subject" role="tablist" aria-label="Quiz subject selection">
+                  <button type="button" class="filter-choice-pill quiz-cat-pill is-active" data-subject="all" data-value="all" role="tab" aria-selected="true" data-en="All" data-si="සියල්ල">All</button>
+                  <button type="button" class="filter-choice-pill quiz-cat-pill" data-subject="science" data-value="science" role="tab" aria-selected="false" data-en="Science" data-si="විද්‍යාව">Science</button>
+                  <button type="button" class="filter-choice-pill quiz-cat-pill" data-subject="mathematics" data-value="mathematics" role="tab" aria-selected="false" data-en="Mathematics" data-si="ගණිතය">Mathematics</button>
+                </div>
+              </div>
+              <span class="quick-filter-divider" aria-hidden="true"></span>
+              <div class="quick-filter-group">
+                <span class="quick-filter-label" data-en="Grade:" data-si="ශ්‍රේණිය:">Grade:</span>
+                <div class="filter-pills-wrap" data-quiz-filter="grade">
+                  <button type="button" class="filter-choice-pill is-active" data-value="all" data-en="All Grades" data-si="සියලු ශ්‍රේණි">All Grades</button>
+                  <button type="button" class="filter-choice-pill" data-value="10" data-en="Grade 10" data-si="10 ශ්‍රේණිය">Grade 10</button>
+                  <button type="button" class="filter-choice-pill" data-value="11" data-en="Grade 11" data-si="11 ශ්‍රේණිය">Grade 11</button>
+                </div>
+              </div>
+              <span class="quick-filter-divider" aria-hidden="true"></span>
+              <div class="quick-filter-group">
+                <span class="quick-filter-label" data-en="Difficulty:" data-si="මට්ටම:">Difficulty:</span>
+                <div class="filter-pills-wrap" data-quiz-filter="difficulty">
+                  <button type="button" class="filter-choice-pill is-active" data-value="all" data-en="All Levels" data-si="සියලු මට්ටම්">All Levels</button>
+                  <button type="button" class="filter-choice-pill" data-value="easy" data-en="Easy" data-si="පහසු">Easy</button>
+                  <button type="button" class="filter-choice-pill" data-value="medium" data-en="Medium" data-si="මධ්‍යස්ථ">Medium</button>
+                  <button type="button" class="filter-choice-pill" data-value="challenging" data-en="Challenging" data-si="අභියෝගාත්මක">Challenging</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="quiz-active-filters-bar" class="active-filters-bar" style="display: none;">
+              <span class="active-filters-label" data-en="Active:" data-si="සක්‍රිය:">Active:</span>
+              <div id="quiz-active-chips" style="display: contents;"></div>
+              <button type="button" id="btn-quiz-clear-chips" class="btn-clear-all-link" data-en="Clear all" data-si="සියල්ල ඉවත් කරන්න">Clear all</button>
+            </div>
+          </div>
+
+          <div class="quiz-results-bar">
             <div class="quiz-discovery-count">
-              <span id="quiz-count-text">Showing <strong>1–6 of 12</strong> curated practice quizzes</span>
+              <span id="quiz-count-text" data-no-auto-translate="true">Showing <strong>1–6 of 12</strong> curated practice quizzes</span>
             </div>
           </div>
 
@@ -157,7 +215,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~12 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-forces-motion">
@@ -178,7 +236,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~15 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-chemical-reactions">
@@ -199,7 +257,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~12 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-cellular-biology">
@@ -220,7 +278,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~12 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-work-energy-power">
@@ -241,7 +299,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~10 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-periodic-table-bonding">
@@ -262,7 +320,7 @@
           <div class="quiz-card__info">
             <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> 5 Questions</span>
             <span class="meta-item"><svg class="lucide lucide-clock icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ~14 min</span>
-            <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> Self-paced</span>
+            <span class="meta-item"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> O/L</span>
           </div>
           <div class="quiz-card__footer">
             <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="quiz-nervous-system-senses">
@@ -284,6 +342,16 @@
             </button>
           </nav>
 
+          <!-- Quizzes Empty State -->
+          <div id="quizzes-empty-state" class="quizzes-empty-state">
+            <div class="empty-state-icon-box" aria-hidden="true">
+              <svg class="lucide lucide-search-x icon-xl" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path></svg>
+            </div>
+            <h3 class="empty-state-heading" data-en="No quizzes match your filters" data-si="ඔබගේ පෙරහන් වලට ගැළපෙන ප්‍රශ්නාවලි හමු නොවීය">No quizzes match your filters</h3>
+            <p class="empty-state-message" data-en="Try clearing your search or choosing a different subject, grade, or difficulty level." data-si="වෙනත් විෂයයක්, ශ්‍රේණියක් හෝ මට්ටමක් තෝරන්න හෝ පෙරහන් ඉවත් කරන්න.">Try clearing your search or choosing a different subject, grade, or difficulty level.</p>
+            <button type="button" id="btn-quiz-empty-clear" class="btn btn--primary" data-en="Clear All Filters" data-si="සියලු පෙරහන් ඉවත් කරන්න">Clear All Filters</button>
+          </div>
+
           <!-- Practice Tips & Encouragement Banner -->
           <div class="intro-card mb-8 mt-10">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--clr-primary); margin-bottom: 8px;">Self-Paced Diagnostic Practice</h3>
@@ -300,38 +368,43 @@
            ═════════════════════════════════════════════════════ -->
       <section id="stage-active" class="quiz-stage">
         <div id="sample-quiz"></div>
+
+        <!-- Sticky Top Bar While Taking a Quiz -->
+        <div class="quiz-sticky-topbar" id="quiz-sticky-topbar">
+          <div class="quiz-sticky-topbar__inner">
+            <div class="quiz-active-header-top">
+              <div class="quiz-active-title-group">
+                <h2 class="quiz-active-quiz-name" id="active-quiz-title" data-no-auto-translate="true">Forces &amp; Motion</h2>
+                <span class="badge" id="active-quiz-badge" data-no-auto-translate="true">Science</span>
+              </div>
+              <div class="quiz-sticky-topbar__right">
+                <span class="quiz-active-counter" id="active-progress-counter" data-no-auto-translate="true">Question 1 of 5</span>
+                <button type="button" id="btn-quiz-exit" class="btn-quiz-exit" aria-label="Exit quiz">
+                  <svg class="lucide lucide-x icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <span data-en="Exit Quiz" data-si="ඉවත් වන්න">Exit Quiz</span>
+                </button>
+              </div>
+            </div>
+            <!-- Horizontal Progress Bar -->
+            <div class="quiz-active-progress-track" aria-hidden="true">
+              <div class="quiz-active-progress-fill" id="active-progress-fill" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="container">
           <div class="quiz-active-wrapper mt-6 mb-8">
             <div class="quiz-active-card">
-              
-              <!-- Compact Quiz Header -->
-              <div class="quiz-active-header">
-                <div class="quiz-active-header-top">
-                  <div class="quiz-active-title-group">
-                    <button type="button" id="btn-quiz-exit" class="btn-quiz-exit" aria-label="Exit quiz">
-                      <svg class="lucide lucide-x icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                      Exit Quiz
-                    </button>
-                    <h2 class="quiz-active-quiz-name" id="active-quiz-title">Forces &amp; Motion</h2>
-                    <span class="badge" id="active-quiz-badge">Science</span>
-                  </div>
-                  <span class="quiz-active-counter" id="active-progress-counter">Question 1 of 5</span>
-                </div>
-                <!-- Horizontal Progress Bar -->
-                <div class="quiz-active-progress-track" aria-hidden="true">
-                  <div class="quiz-active-progress-fill" id="active-progress-fill" style="width: 20%;"></div>
-                </div>
-              </div>
 
               <!-- Question Display Body -->
               <div class="quiz-active-body">
                 <div class="quiz-question-meta-strip">
-                  <span class="badge badge--neutral" id="active-question-syllabus">[Syllabus Reference]</span>
+                  <span class="badge badge--neutral" id="active-question-syllabus" data-no-auto-translate="true">[Syllabus Reference]</span>
                 </div>
-                <h3 class="quiz-question-heading" id="active-question-text">Question text goes here...</h3>
+                <h3 class="quiz-question-heading" id="active-question-text" data-no-auto-translate="true">Question text goes here...</h3>
                 
                 <!-- Selectable Answer Cards -->
-                <div class="quiz-options-list" id="active-options-list" role="radiogroup" aria-label="Answer choices">
+                <div class="quiz-options-list" id="active-options-list" role="radiogroup" aria-label="Answer choices" data-no-auto-translate="true">
                   <!-- Generated dynamically -->
                 </div>
               </div>
@@ -426,19 +499,22 @@
                 &larr; Back to Results
               </button>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span id="review-status-badge" class="review-question-status-badge review-question-status-badge--correct"><svg class="lucide lucide-check icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Correct</span>
-                <span class="quiz-active-counter" id="review-counter">Question 1 of 5</span>
+                <span id="review-status-badge" class="review-question-status-badge review-question-status-badge--correct" data-no-auto-translate="true"><svg class="lucide lucide-check icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Correct</span>
+                <span class="quiz-active-counter" id="review-counter" data-no-auto-translate="true">Question 1 of 5</span>
               </div>
             </div>
 
+            <!-- Clickable Question Number Pills (Color-coded Green / Red) -->
+            <div class="review-question-pills" id="review-question-pills" role="navigation" aria-label="Jump to question" data-no-auto-translate="true"></div>
+
             <div class="review-card">
               <div class="quiz-question-meta-strip">
-                <span class="badge badge--neutral" id="review-question-syllabus">[Syllabus Focus]</span>
+                <span class="badge badge--neutral" id="review-question-syllabus" data-no-auto-translate="true">[Syllabus Focus]</span>
               </div>
-              <h3 class="quiz-question-heading" id="review-question-text">Original Question text...</h3>
+              <h3 class="quiz-question-heading" id="review-question-text" data-no-auto-translate="true">Original Question text...</h3>
 
               <!-- Options with Visual Correct/Incorrect Annotations -->
-              <div class="review-options-list" id="review-options-list">
+              <div class="review-options-list" id="review-options-list" data-no-auto-translate="true">
                 <!-- Dynamically populated -->
               </div>
 
@@ -448,7 +524,7 @@
                   <svg class="lucide lucide-lightbulb icon-sm" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
                   <span>Step-by-Step Worked Solution:</span>
                 </div>
-                <div class="review-solution-text" id="review-solution-text">
+                <div class="review-solution-text" id="review-solution-text" data-no-auto-translate="true">
                   Solution text...
                 </div>
               </div>
@@ -1492,6 +1568,25 @@
 ];
 
       const defaultFallback = DEFAULT_QUIZZES;
+      const GRADE_10_QUIZ_IDS = new Set([
+        'quiz-algebra-fundamentals',
+        'quiz-cellular-biology',
+        'quiz-commercial-arithmetic',
+        'quiz-geometry-measurement',
+        'quiz-periodic-table-bonding'
+      ]);
+      DEFAULT_QUIZZES.forEach(q => {
+        if (!q.grade) q.grade = GRADE_10_QUIZ_IDS.has(q.id) ? 'Grade 10' : 'Grade 11';
+      });
+      // Offline KaTeX parity for key Physics/Chemistry fallback items
+      const fmQuiz = DEFAULT_QUIZZES.find(q => q.id === 'quiz-forces-motion');
+      if (fmQuiz && fmQuiz.questions && fmQuiz.questions[0]) {
+        fmQuiz.questions[0].text = 'An object of mass $4\\,\\text{kg}$ initially at rest on a smooth horizontal surface is acted upon by a constant horizontal resultant force of $12\\,\\text{N}$. What is the velocity of the object after $5\\,\\text{s}$?';
+        fmQuiz.questions[0].options = ['$3\\,\\text{m\\,s}^{-1}$','$15\\,\\text{m\\,s}^{-1}$','$20\\,\\text{m\\,s}^{-1}$','$23\\,\\text{m\\,s}^{-1}$'];
+        fmQuiz.questions[0].optionsSi = fmQuiz.questions[0].options.slice();
+        fmQuiz.questions[0].explanation = "Resultant acceleration is determined by Newton's Second Law: $a = \\frac{F}{m} = \\frac{12\\,\\text{N}}{4\\,\\text{kg}} = 3\\,\\text{m\\,s}^{-2}$. Under constant acceleration starting from rest ($u = 0$): $v = u + at = 0 + (3\\,\\text{m\\,s}^{-2} \\times 5\\,\\text{s}) = 15\\,\\text{m\\,s}^{-1}$.";
+      }
+
       let QUIZZES = (window.MansalaDB && MansalaDB.getQuizzes) 
         ? MansalaDB.getQuizzes(null, { public: true }) 
         : [...defaultFallback];
@@ -1500,7 +1595,10 @@
       // Application State
       const state = {
         stage: 'explore', // 'explore' | 'active' | 'results' | 'review'
+        search: '',
         selectedSubject: 'all',
+        selectedGrade: 'all',
+        selectedDifficulty: 'all',
         currentPage: 1,
         activeQuiz: null,
         currentQuestionIndex: 0,
@@ -1508,6 +1606,25 @@
         reviewQuestionIndex: 0,
         modalAction: null // 'submit' | 'exit'
       };
+
+      // KaTeX Safe Math Renderer (gracefully leaves plain text untouched)
+      function renderMathInContainer(el) {
+        if (!el || typeof window.renderMathInElement !== 'function') return;
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false,
+            strict: 'ignore'
+          });
+        } catch (err) {
+          console.warn('[Mansala] KaTeX render skipped:', err);
+        }
+      }
 
       // Option Markers (A, B, C, D)
       const OPTION_MARKERS = ['A', 'B', 'C', 'D'];
@@ -1522,6 +1639,14 @@
       const quizzesGrid = document.getElementById('quizzes-grid');
       const quizzesPagination = document.getElementById('quizzes-pagination');
       const quizCountText = document.getElementById('quiz-count-text');
+      const quizSearchInput = document.getElementById('quiz-search');
+      const quizSearchClear = document.getElementById('quiz-search-clear');
+      const quizActiveFiltersBar = document.getElementById('quiz-active-filters-bar');
+      const quizActiveChips = document.getElementById('quiz-active-chips');
+      const btnQuizClearChips = document.getElementById('btn-quiz-clear-chips');
+      const quizzesEmptyState = document.getElementById('quizzes-empty-state');
+      const btnQuizEmptyClear = document.getElementById('btn-quiz-empty-clear');
+      const reviewQuestionPills = document.getElementById('review-question-pills');
 
       // Active Quiz Elements
       const activeQuizTitle = document.getElementById('active-quiz-title');
@@ -1605,13 +1730,103 @@
       }
 
       // ─────────────────────────────────────────────────────────────
-      // STAGE 1: EXPLORE QUIZZES CONTROLLER WITH PAGINATION
+      // STAGE 1: EXPLORE QUIZZES CONTROLLER WITH SEARCH, FILTERS & PAGINATION
       // ─────────────────────────────────────────────────────────────
-      function getFilteredQuizzes() {
-        if (state.selectedSubject === 'all') {
-          return QUIZZES;
+      function getQuizGradeLabel(quiz) {
+        if (quiz && quiz.grade && String(quiz.grade).trim()) {
+          return String(quiz.grade).trim();
         }
-        return QUIZZES.filter(q => q.subjectKey === state.selectedSubject);
+        const sylls = (quiz && Array.isArray(quiz.questions))
+          ? quiz.questions.map(q => q.syllabus || '').join(' ')
+          : '';
+        const has10 = /\b10\b/.test(sylls);
+        const has11 = /\b11\b/.test(sylls);
+        if (has10 && !has11) return 'Grade 10';
+        if (has11 && !has10) return 'Grade 11';
+        return 'Grade 10 & 11';
+      }
+
+      function quizMatchesGrade(quiz, selectedGrade) {
+        if (selectedGrade === 'all') return true;
+        const label = getQuizGradeLabel(quiz);
+        if (selectedGrade === '10') return /\b10\b/.test(label);
+        if (selectedGrade === '11') return /\b11\b/.test(label);
+        return true;
+      }
+
+      function getFilteredQuizzes() {
+        const query = state.search.trim().toLowerCase();
+        return QUIZZES.filter(q => {
+          if (state.selectedSubject !== 'all' && q.subjectKey !== state.selectedSubject) return false;
+          if (!quizMatchesGrade(q, state.selectedGrade)) return false;
+          if (state.selectedDifficulty !== 'all' && String(q.difficulty || '').toLowerCase() !== state.selectedDifficulty) return false;
+          if (query) {
+            const hay = [
+              q.title,
+              q.titleSi,
+              q.topic,
+              q.topicSi,
+              q.subject,
+              q.desc,
+              q.descSi,
+              q.difficulty,
+              getQuizGradeLabel(q)
+            ].join(' ').toLowerCase();
+            const kws = query.split(/\s+/).filter(Boolean);
+            if (!kws.every(kw => hay.includes(kw))) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderQuizActiveChips() {
+        if (!quizActiveChips || !quizActiveFiltersBar) return;
+        quizActiveChips.innerHTML = '';
+        let count = 0;
+
+        const addChip = (label, action) => {
+          count++;
+          const chip = document.createElement('span');
+          chip.className = 'active-filter-chip';
+          chip.innerHTML = `${escapeHtml(label)} <button type="button" class="active-filter-chip-remove" data-quiz-clear="${action}" aria-label="Remove filter">&times;</button>`;
+          quizActiveChips.appendChild(chip);
+        };
+
+        if (state.search.trim()) addChip(`Search: "${state.search.trim()}"`, 'search');
+        if (state.selectedSubject !== 'all') addChip(`Subject: ${state.selectedSubject === 'science' ? 'Science' : 'Mathematics'}`, 'subject');
+        if (state.selectedGrade !== 'all') addChip(`Grade ${state.selectedGrade}`, 'grade');
+        if (state.selectedDifficulty !== 'all') {
+          const dLabel = state.selectedDifficulty.charAt(0).toUpperCase() + state.selectedDifficulty.slice(1);
+          addChip(`Difficulty: ${dLabel}`, 'difficulty');
+        }
+
+        quizActiveFiltersBar.style.display = count > 0 ? 'flex' : 'none';
+      }
+
+      function syncQuizFilterPills() {
+        document.querySelectorAll('[data-quiz-filter="subject"] .filter-choice-pill').forEach(p => {
+          const match = p.getAttribute('data-value') === state.selectedSubject;
+          p.classList.toggle('is-active', match);
+          p.setAttribute('aria-selected', match ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-quiz-filter="grade"] .filter-choice-pill').forEach(p => {
+          p.classList.toggle('is-active', p.getAttribute('data-value') === state.selectedGrade);
+        });
+        document.querySelectorAll('[data-quiz-filter="difficulty"] .filter-choice-pill').forEach(p => {
+          p.classList.toggle('is-active', p.getAttribute('data-value') === state.selectedDifficulty);
+        });
+      }
+
+      function clearAllQuizFilters() {
+        state.search = '';
+        state.selectedSubject = 'all';
+        state.selectedGrade = 'all';
+        state.selectedDifficulty = 'all';
+        state.currentPage = 1;
+        if (quizSearchInput) quizSearchInput.value = '';
+        if (quizSearchClear) quizSearchClear.style.display = 'none';
+        syncQuizFilterPills();
+        renderExploreQuizzes();
       }
 
       function createQuizCardHTML(quiz) {
@@ -1619,7 +1834,10 @@
         const isSi = (window.MansalaLang && window.MansalaLang.getLanguage() === 'si');
         const qCountText = isSi ? `ප්‍රශ්න ${quiz.questionsCount}` : `${quiz.questionsCount} Questions`;
         const startQuizBtnText = isSi ? 'ප්‍රශ්නාවලිය අරඹන්න &rarr;' : 'Start Quiz &rarr;';
-        const selfPacedText = isSi ? 'ස්වයං අධ්‍යයනය' : 'Self-paced';
+        const gradeRaw = getQuizGradeLabel(quiz);
+        const gradeDisplay = isSi
+          ? gradeRaw.replace(/Grade 10 & 11/g, '10 සහ 11 ශ්‍රේණි').replace(/Grade 10/g, '10 ශ්‍රේණිය').replace(/Grade 11/g, '11 ශ්‍රේණිය')
+          : gradeRaw;
         const subDisplay = isSi ? (quiz.subjectKey === 'science' ? 'විද්‍යාව' : 'ගණිතය') : quiz.subject;
         const diffDisplay = isSi ? (quiz.difficulty === 'Easy' ? 'පහසු' : quiz.difficulty === 'Medium' ? 'මධ්‍යස්ථ' : 'අභියෝගාත්මක') : quiz.difficulty;
         const rawDur = quiz.duration;
@@ -1647,7 +1865,7 @@
             <div class="quiz-card__info">
               <span class="meta-item"><svg class="lucide lucide-help-circle icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg> ${qCountText}</span>
               ${durationHtml}
-              <span class="meta-item"><svg class="lucide lucide-gauge icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg> ${selfPacedText}</span>
+              <span class="meta-item whitespace-nowrap"><svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg> ${gradeDisplay}</span>
             </div>
             <div class="quiz-card__footer">
               <button type="button" class="btn btn--dark btn-start-quiz" data-quiz-id="${quiz.id}">
@@ -1764,6 +1982,19 @@
             : `Showing <strong>${startNum}–${endNum} of ${total}</strong> curated practice quizzes`;
         }
 
+        renderQuizActiveChips();
+
+        if (total === 0) {
+          quizzesGrid.innerHTML = '';
+          quizzesGrid.style.display = 'none';
+          quizzesPagination.style.display = 'none';
+          if (quizzesEmptyState) quizzesEmptyState.style.display = 'block';
+          return;
+        }
+
+        if (quizzesEmptyState) quizzesEmptyState.style.display = 'none';
+        quizzesGrid.style.display = 'grid';
+
         // Slice exactly 6 quizzes for current page
         const startIndex = (state.currentPage - 1) * QUIZZES_PER_PAGE;
         const pageQuizzes = filtered.slice(startIndex, startIndex + QUIZZES_PER_PAGE);
@@ -1782,15 +2013,7 @@
       function filterCategory(subject) {
         state.selectedSubject = subject;
         state.currentPage = 1; // Reset to page 1 on category switch!
-
-        const pills = document.querySelectorAll('.quiz-cat-pill');
-        pills.forEach(pill => {
-          const pillSub = pill.getAttribute('data-subject');
-          const isMatch = pillSub === subject;
-          pill.classList.toggle('is-active', isMatch);
-          pill.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-        });
-
+        syncQuizFilterPills();
         renderExploreQuizzes();
       }
 
@@ -1864,6 +2087,10 @@
           btnActiveNext.innerHTML = isSi ? 'මීළඟ &rarr;' : 'Next &rarr;';
           btnActiveNext.className = 'btn btn--secondary btn-quiz-nav';
         }
+
+        // Render KaTeX formulas in active question & options
+        renderMathInContainer(activeQuestionText);
+        renderMathInContainer(activeOptionsList);
       }
 
       // Handle Option Selection
@@ -2110,6 +2337,33 @@
         const displayedExp = (isSi && question.explanationSi) ? question.explanationSi : question.explanation;
         reviewSolutionText.innerHTML = escapeHtml(displayedExp);
 
+        // Clickable Color-Coded Question Number Pills (Green = Correct, Red = Incorrect)
+        if (reviewQuestionPills) {
+          const jumpLabel = isSi ? 'ප්‍රශ්නයට පනින්න:' : 'Jump to:';
+          const pillsHtml = quiz.questions.map((q, i) => {
+            const ans = state.userAnswers[i];
+            let statusClass = 'review-q-pill--unanswered';
+            let statusLabel = isSi ? 'පිළිතුරු නැත' : 'Unanswered';
+            if (ans !== undefined) {
+              if (ans === q.correct) {
+                statusClass = 'review-q-pill--correct';
+                statusLabel = isSi ? 'නිවැරදියි' : 'Correct';
+              } else {
+                statusClass = 'review-q-pill--incorrect';
+                statusLabel = isSi ? 'වැරදියි' : 'Incorrect';
+              }
+            }
+            const currentClass = i === qIdx ? 'is-current' : '';
+            return `<button type="button" class="review-q-pill ${statusClass} ${currentClass}" data-review-idx="${i}" aria-label="Question ${i + 1}: ${statusLabel}" ${i === qIdx ? 'aria-current="step"' : ''}>${i + 1}</button>`;
+          }).join('');
+          reviewQuestionPills.innerHTML = `<span class="review-pills-label">${jumpLabel}</span>${pillsHtml}`;
+        }
+
+        // Render KaTeX formulas across question, options, and worked solution
+        renderMathInContainer(reviewQuestionText);
+        renderMathInContainer(reviewOptionsList);
+        renderMathInContainer(reviewSolutionText);
+
         // Review Navigation Buttons
         const isLast = qIdx >= total - 1;
         btnReviewPrev.disabled = qIdx === 0;
@@ -2151,13 +2405,82 @@
       // GLOBAL LISTENERS & DELEGATION
       // ─────────────────────────────────────────────────────────────
 
-      // Category Pill Tabs
-      document.querySelector('.quiz-category-pills').addEventListener('click', (e) => {
-        const pill = e.target.closest('.quiz-cat-pill');
-        if (!pill) return;
-        const sub = pill.getAttribute('data-subject');
-        filterCategory(sub);
+      // Subject, Grade & Difficulty Filter Pill Listeners
+      document.querySelectorAll('[data-quiz-filter]').forEach(group => {
+        const filterType = group.getAttribute('data-quiz-filter');
+        group.addEventListener('click', (e) => {
+          const pill = e.target.closest('.filter-choice-pill');
+          if (!pill) return;
+          const val = pill.getAttribute('data-value') || 'all';
+          if (filterType === 'subject') {
+            filterCategory(val);
+            return;
+          }
+          if (filterType === 'grade') state.selectedGrade = val;
+          if (filterType === 'difficulty') state.selectedDifficulty = val;
+          state.currentPage = 1;
+          syncQuizFilterPills();
+          renderExploreQuizzes();
+        });
       });
+
+      // Quiz Search Input
+      if (quizSearchInput) {
+        quizSearchInput.addEventListener('input', () => {
+          state.search = quizSearchInput.value;
+          state.currentPage = 1;
+          if (quizSearchClear) quizSearchClear.style.display = state.search.length > 0 ? 'flex' : 'none';
+          renderExploreQuizzes();
+        });
+      }
+      if (quizSearchClear) {
+        quizSearchClear.addEventListener('click', () => {
+          state.search = '';
+          state.currentPage = 1;
+          if (quizSearchInput) {
+            quizSearchInput.value = '';
+            quizSearchInput.focus();
+          }
+          quizSearchClear.style.display = 'none';
+          renderExploreQuizzes();
+        });
+      }
+      if (btnQuizClearChips) btnQuizClearChips.addEventListener('click', clearAllQuizFilters);
+      if (btnQuizEmptyClear) btnQuizEmptyClear.addEventListener('click', clearAllQuizFilters);
+      if (quizActiveChips) {
+        quizActiveChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quiz-clear]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-quiz-clear');
+          if (action === 'search') {
+            state.search = '';
+            if (quizSearchInput) quizSearchInput.value = '';
+            if (quizSearchClear) quizSearchClear.style.display = 'none';
+          } else if (action === 'subject') {
+            state.selectedSubject = 'all';
+          } else if (action === 'grade') {
+            state.selectedGrade = 'all';
+          } else if (action === 'difficulty') {
+            state.selectedDifficulty = 'all';
+          }
+          state.currentPage = 1;
+          syncQuizFilterPills();
+          renderExploreQuizzes();
+        });
+      }
+
+      // Clickable Review Question Pills Navigation
+      if (reviewQuestionPills) {
+        reviewQuestionPills.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-review-idx]');
+          if (!btn) return;
+          const targetIdx = parseInt(btn.getAttribute('data-review-idx'), 10);
+          if (!isNaN(targetIdx) && state.activeQuiz && targetIdx >= 0 && targetIdx < state.activeQuiz.questions.length) {
+            state.reviewQuestionIndex = targetIdx;
+            renderReviewQuestion();
+          }
+        });
+      }
 
       // "Start Quiz" Button Delegation
       quizzesGrid.addEventListener('click', (e) => {
@@ -2241,10 +2564,21 @@
 
       window.addEventListener('mansala:langchange', () => {
         renderExploreQuizzes();
-        if (state.currentStage === 'review' && state.activeQuiz) {
+        if (state.stage === 'review' && state.activeQuiz) {
           renderReviewQuestion();
-        } else if (state.currentStage === 'active' && state.activeQuiz && typeof renderActiveQuestion === 'function') {
+        } else if (state.stage === 'active' && state.activeQuiz && typeof renderActiveQuestion === 'function') {
           renderActiveQuestion();
+        }
+      });
+
+      window.addEventListener('load', () => {
+        if (state.stage === 'active' && state.activeQuiz) {
+          renderMathInContainer(activeQuestionText);
+          renderMathInContainer(activeOptionsList);
+        } else if (state.stage === 'review' && state.activeQuiz) {
+          renderMathInContainer(reviewQuestionText);
+          renderMathInContainer(reviewOptionsList);
+          renderMathInContainer(reviewSolutionText);
         }
       });
 

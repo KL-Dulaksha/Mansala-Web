@@ -169,6 +169,28 @@
             </button>
           </div>
 
+          <!-- Always-Visible Quick Filter Strip: Grade & Medium -->
+          <div class="quick-filter-strip" aria-label="Grade and medium filters">
+            <div class="quick-filter-group">
+              <span class="quick-filter-label" data-en="Grade:" data-si="ශ්‍රේණිය:">Grade:</span>
+              <div class="filter-pills-wrap" data-filter-group="grade">
+                <button type="button" class="filter-choice-pill is-active" data-value="all" data-en="All Grades" data-si="සියලු ශ්‍රේණි">All Grades</button>
+                <button type="button" class="filter-choice-pill" data-value="10" data-en="Grade 10" data-si="10 ශ්‍රේණිය">Grade 10</button>
+                <button type="button" class="filter-choice-pill" data-value="11" data-en="Grade 11" data-si="11 ශ්‍රේණිය">Grade 11</button>
+              </div>
+            </div>
+            <span class="quick-filter-divider" aria-hidden="true"></span>
+            <div class="quick-filter-group">
+              <span class="quick-filter-label" data-en="Medium:" data-si="මාධ්‍යය:">Medium:</span>
+              <div class="filter-pills-wrap" data-filter-group="medium">
+                <button type="button" class="filter-choice-pill is-active" data-value="all" data-en="All Mediums" data-si="සියලු මාධ්‍ය">All Mediums</button>
+                <button type="button" class="filter-choice-pill" data-value="sinhala" data-en="Sinhala" data-si="සිංහල">Sinhala</button>
+                <button type="button" class="filter-choice-pill" data-value="english" data-en="English" data-si="ඉංග්‍රීසි">English</button>
+                <button type="button" class="filter-choice-pill" data-value="tamil" data-en="Tamil" data-si="දෙමළ">Tamil</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Active Filter Tags Strip -->
           <div id="active-filters-bar" class="active-filters-bar" style="display: none;">
             <span class="active-filters-label">Active:</span>
@@ -595,6 +617,35 @@
 
       </div>
     </section>
+
+    <!-- Inline PDF Preview Modal -->
+    <div id="pdf-preview-modal" class="pdf-preview-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-preview-title" style="display: none;">
+      <div class="pdf-preview-dialog">
+        <div class="pdf-preview-header">
+          <div class="pdf-preview-heading-wrap">
+            <h3 id="pdf-preview-title" class="pdf-preview-title" data-no-auto-translate="true">Resource Preview</h3>
+            <p id="pdf-preview-meta" class="pdf-preview-meta" data-no-auto-translate="true"></p>
+          </div>
+          <button type="button" id="pdf-preview-close" class="pdf-preview-close" aria-label="Close preview">&times;</button>
+        </div>
+        <div class="pdf-preview-body">
+          <iframe id="pdf-preview-frame" class="pdf-preview-frame" title="PDF Document Preview"></iframe>
+          <div id="pdf-preview-fallback-bar" class="pdf-preview-fallback-bar">
+            <span data-en="Preview not showing on your mobile browser? Use Download PDF or Open in New Tab below." data-si="ඔබගේ ජංගම බ්‍රව්සරයේ පෙරදසුන දිස් නොවේද? පහත Download PDF හෝ Open in New Tab භාවිතා කරන්න.">Preview not showing on your mobile browser? Use Download PDF or Open in New Tab below.</span>
+          </div>
+        </div>
+        <div class="pdf-preview-footer">
+          <a id="pdf-preview-open-tab" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
+            <svg class="lucide lucide-external-link icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+            <span data-en="Open in New Tab" data-si="නව ටැබයකින් විවෘත කරන්න">Open in New Tab</span>
+          </a>
+          <button type="button" id="pdf-preview-download-btn" class="btn btn--primary btn--sm">
+            <svg class="lucide lucide-download icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span data-en="Download PDF" data-si="PDF බාගත කරන්න">Download PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Site Footer -->
@@ -1056,6 +1107,15 @@
 ];
 
       const defaultFallback = DEFAULT_RESOURCES;
+      const SINHALA_IDS = new Set(['res-1','res-3','res-6','res-8','res-11','res-13','res-15','res-18','res-21','res-24']);
+      const TAMIL_IDS = new Set(['res-5','res-10','res-14','res-19','res-23']);
+      DEFAULT_RESOURCES.forEach(item => {
+        if (!item.medium) {
+          item.medium = SINHALA_IDS.has(item.id) ? 'Sinhala' : (TAMIL_IDS.has(item.id) ? 'Tamil' : 'English');
+        }
+        item.mediumKey = String(item.medium).trim().toLowerCase();
+      });
+
       let RESOURCES = (window.MansalaDB && MansalaDB.getResources) 
         ? MansalaDB.getResources(null, { public: true }) 
         : [...defaultFallback];
@@ -1067,6 +1127,8 @@
         subject: 'all',
         type: 'all',
         year: 'all',
+        grade: 'all',
+        medium: 'all',
         sort: 'newest',
         currentPage: 1
       };
@@ -1088,6 +1150,17 @@
       const paginationContainer = document.getElementById('resources-pagination');
       const emptyState = document.getElementById('resources-empty-state');
       const btnEmptyClear = document.getElementById('btn-empty-clear');
+
+      // PDF Preview Modal DOM Elements
+      const pdfPreviewModal = document.getElementById('pdf-preview-modal');
+      const pdfPreviewTitle = document.getElementById('pdf-preview-title');
+      const pdfPreviewMeta = document.getElementById('pdf-preview-meta');
+      const pdfPreviewFrame = document.getElementById('pdf-preview-frame');
+      const pdfPreviewOpenTab = document.getElementById('pdf-preview-open-tab');
+      const pdfPreviewDownloadBtn = document.getElementById('pdf-preview-download-btn');
+      const pdfPreviewCloseBtn = document.getElementById('pdf-preview-close');
+      let activePreviewResource = null;
+      let activePreviewBlobUrl = null;
 
       // Human-readable labels mapping
       const typeLabels = {
@@ -1120,6 +1193,40 @@
         'mathematics': 'ගණිතය'
       };
 
+      const gradeLabels = {
+        'all': 'All Grades',
+        '10': 'Grade 10',
+        '11': 'Grade 11'
+      };
+
+      const gradeLabelsSi = {
+        'all': 'සියලු ශ්‍රේණි',
+        '10': '10 ශ්‍රේණිය',
+        '11': '11 ශ්‍රේණිය'
+      };
+
+      const mediumLabels = {
+        'all': 'All Mediums',
+        'sinhala': 'Sinhala',
+        'english': 'English',
+        'tamil': 'Tamil'
+      };
+
+      const mediumLabelsSi = {
+        'all': 'සියලු මාධ්‍ය',
+        'sinhala': 'සිංහල',
+        'english': 'ඉංග්‍රීසි',
+        'tamil': 'දෙමළ'
+      };
+
+      function matchesGrade(itemGrade, selectedGrade) {
+        if (selectedGrade === 'all') return true;
+        const g = String(itemGrade || '');
+        if (selectedGrade === '10') return /\b10\b/.test(g);
+        if (selectedGrade === '11') return /\b11\b/.test(g);
+        return true;
+      }
+
       // Card HTML Generator
       function generateCardHTML(item) {
         const isSi = (window.MansalaLang && window.MansalaLang.getLanguage() === 'si');
@@ -1127,6 +1234,9 @@
         const subDisplay = isSi ? (subjectLabelsSi[item.subjectKey] || item.subject) : item.subject;
         const typeDisplay = isSi ? (typeLabelsSi[item.typeKey] || item.type) : item.type;
         const downloadText = isSi ? 'PDF බාගත කරන්න' : 'Download PDF';
+        const previewText = isSi ? 'පෙරදසුන' : 'Preview';
+        const medKey = String(item.mediumKey || item.medium || 'english').trim().toLowerCase();
+        const medDisplay = isSi ? (mediumLabelsSi[medKey] || item.medium || 'ඉංග්‍රීසි') : (mediumLabels[medKey] || item.medium || 'English');
         const itemTitle = (isSi && item.titleSi) ? item.titleSi : ((isSi && window.MansalaLang) ? window.MansalaLang.t(item.title) : item.title);
         const itemDesc = (isSi && item.descSi) ? item.descSi : ((isSi && window.MansalaLang) ? window.MansalaLang.t(item.desc) : item.desc);
         const itemGrade = (isSi && item.grade) 
@@ -1148,10 +1258,6 @@
             
             <div class="resource-card__meta">
               <span class="meta-item">
-                <svg class="lucide lucide-calendar icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg>
-                ${item.year}
-              </span>
-              <span class="meta-item">
                 <svg class="lucide lucide-file-text icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                 ${item.size}
               </span>
@@ -1159,12 +1265,20 @@
                 <svg class="lucide lucide-book-open icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg>
                 ${itemGrade}
               </span>
+              <span class="meta-item">
+                <svg class="lucide lucide-globe icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                ${medDisplay}
+              </span>
             </div>
             
             <div class="resource-card__footer">
-              <a href="#" data-id="${item.id}" data-url="${item.downloadUrl || item.fileData || ''}" class="btn-download-pdf" data-title="${item.title}" aria-label="Download ${item.title} as PDF">
+              <button type="button" class="btn-preview-pdf" data-id="${item.id}" aria-label="Preview ${escapeHtml(item.title)}">
+                <svg class="lucide lucide-eye icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <span>${previewText}</span>
+              </button>
+              <a href="#" data-id="${item.id}" data-url="${item.downloadUrl || item.fileData || ''}" class="btn-download-pdf" data-title="${escapeHtml(item.title)}" aria-label="Download ${escapeHtml(item.title)} as PDF">
                 <svg class="lucide lucide-download icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                ${downloadText}
+                <span>${downloadText}</span>
               </a>
             </div>
           </article>
@@ -1301,8 +1415,94 @@ startxref
         showToast(`Downloaded: ${fileName}`);
       }
 
-      // Attach Download Action Handlers
+      async function resolveResourcePreviewUrl(resource) {
+        let rawFileName = resource.fileName || `${(resource.title || 'study_material').replace(/[^a-zA-Z0-9_\-\u0D80-\u0DFF]/g, '_')}.pdf`;
+        let fileName = rawFileName.endsWith('.pdf') || rawFileName.endsWith('.docx') ? rawFileName : `${rawFileName}.pdf`;
+
+        if (resource.downloadUrl && /^https?:\/\//i.test(resource.downloadUrl)) {
+          return { url: resource.downloadUrl, isBlob: false, fileName };
+        }
+
+        let fileUrl = resource.fileData || (resource.downloadUrl && resource.downloadUrl.startsWith('data:') ? resource.downloadUrl : '');
+        if (!fileUrl && resource.id && window.MansalaDB && typeof window.MansalaDB.getResourceFile === 'function') {
+          try {
+            const stored = await window.MansalaDB.getResourceFile(resource.id);
+            if (stored && stored.downloadUrl && /^https?:\/\//i.test(stored.downloadUrl)) {
+              return { url: stored.downloadUrl, isBlob: false, fileName: stored.fileName || fileName };
+            }
+            if (stored && stored.fileData) {
+              fileUrl = stored.fileData;
+              if (stored.fileName) fileName = stored.fileName;
+            }
+          } catch (err) {
+            console.warn('Error loading preview file:', err);
+          }
+        }
+
+        if (fileUrl) {
+          return { url: fileUrl, isBlob: false, fileName };
+        }
+
+        const blob = generateOfficialStudyPdf(resource);
+        const blobUrl = URL.createObjectURL(blob);
+        return { url: blobUrl, isBlob: true, fileName };
+      }
+
+      async function openPdfPreview(resource) {
+        if (!pdfPreviewModal || !resource) return;
+        if (activePreviewBlobUrl) {
+          URL.revokeObjectURL(activePreviewBlobUrl);
+          activePreviewBlobUrl = null;
+        }
+        activePreviewResource = resource;
+
+        const isSi = (window.MansalaLang && window.MansalaLang.getLanguage() === 'si');
+        const medKey = String(resource.mediumKey || resource.medium || 'english').trim().toLowerCase();
+        const medDisplay = isSi ? (mediumLabelsSi[medKey] || resource.medium || 'ඉංග්‍රීසි') : (mediumLabels[medKey] || resource.medium || 'English');
+        const titleDisplay = (isSi && resource.titleSi) ? resource.titleSi : resource.title;
+
+        pdfPreviewTitle.textContent = titleDisplay || 'Document Preview';
+        pdfPreviewMeta.textContent = [resource.subject, resource.type, resource.grade, medDisplay, resource.size].filter(Boolean).join(' • ');
+        pdfPreviewFrame.src = 'about:blank';
+        pdfPreviewModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        const resolved = await resolveResourcePreviewUrl(resource);
+        if (activePreviewResource !== resource) {
+          if (resolved.isBlob) URL.revokeObjectURL(resolved.url);
+          return;
+        }
+        if (resolved.isBlob) activePreviewBlobUrl = resolved.url;
+
+        pdfPreviewFrame.src = resolved.url;
+        if (pdfPreviewOpenTab) {
+          pdfPreviewOpenTab.href = resolved.url;
+        }
+      }
+
+      function closePdfPreview() {
+        if (!pdfPreviewModal) return;
+        pdfPreviewModal.style.display = 'none';
+        if (pdfPreviewFrame) pdfPreviewFrame.src = 'about:blank';
+        if (activePreviewBlobUrl) {
+          URL.revokeObjectURL(activePreviewBlobUrl);
+          activePreviewBlobUrl = null;
+        }
+        activePreviewResource = null;
+        document.body.style.overflow = '';
+      }
+
+      // Attach Preview & Download Action Handlers
       function attachDownloadHandlers() {
+        const previewBtns = resourcesGrid.querySelectorAll('.btn-preview-pdf');
+        previewBtns.forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const resource = RESOURCES.find(r => r.id === id);
+            if (resource) await openPdfPreview(resource);
+          });
+        });
+
         const downloadBtns = resourcesGrid.querySelectorAll('.btn-download-pdf');
         downloadBtns.forEach(btn => {
           btn.addEventListener('click', async (e) => {
@@ -1349,6 +1549,22 @@ startxref
           const chip = document.createElement('span');
           chip.className = 'active-filter-chip';
           chip.innerHTML = `Year: ${state.year} <button type="button" class="active-filter-chip-remove" data-action="clear-year" aria-label="Remove year filter">&times;</button>`;
+          activeChipsContainer.appendChild(chip);
+        }
+
+        if (state.grade !== 'all') {
+          chipsCount++;
+          const chip = document.createElement('span');
+          chip.className = 'active-filter-chip';
+          chip.innerHTML = `${gradeLabels[state.grade] || ('Grade ' + state.grade)} <button type="button" class="active-filter-chip-remove" data-action="clear-grade" aria-label="Remove grade filter">&times;</button>`;
+          activeChipsContainer.appendChild(chip);
+        }
+
+        if (state.medium !== 'all') {
+          chipsCount++;
+          const chip = document.createElement('span');
+          chip.className = 'active-filter-chip';
+          chip.innerHTML = `Medium: ${mediumLabels[state.medium] || state.medium} <button type="button" class="active-filter-chip-remove" data-action="clear-medium" aria-label="Remove medium filter">&times;</button>`;
           activeChipsContainer.appendChild(chip);
         }
 
@@ -1486,15 +1702,28 @@ startxref
             return false;
           }
 
-          // Search query matching across title, subject, topics/keywords, description
+          // Grade Filter
+          if (!matchesGrade(item.grade, state.grade)) {
+            return false;
+          }
+
+          // Medium Filter
+          const itemMedKey = String(item.mediumKey || item.medium || 'english').trim().toLowerCase();
+          if (state.medium !== 'all' && itemMedKey !== state.medium) {
+            return false;
+          }
+
+          // Search query matching across title, subject, topics/keywords, description, grade, medium
           if (query) {
             const searchableContent = [
               item.title,
+              item.titleSi,
               item.subject,
               item.type,
               item.desc,
               item.topics,
               item.grade,
+              item.medium,
               item.year
             ].join(' ').toLowerCase();
 
@@ -1581,6 +1810,8 @@ startxref
         state.subject = 'all';
         state.type = 'all';
         state.year = 'all';
+        state.grade = 'all';
+        state.medium = 'all';
         state.currentPage = 1;
         
         searchInput.value = '';
@@ -1625,7 +1856,7 @@ startxref
         if (isOpen) {
           toggleFiltersBtn.classList.add('is-active');
         } else {
-          const activeFiltersExist = state.search || state.subject !== 'all' || state.type !== 'all' || state.year !== 'all';
+          const activeFiltersExist = state.search || state.subject !== 'all' || state.type !== 'all' || state.year !== 'all' || state.grade !== 'all' || state.medium !== 'all';
           if (!activeFiltersExist) {
             toggleFiltersBtn.classList.remove('is-active');
           }
@@ -1636,7 +1867,7 @@ startxref
       btnPanelClose.addEventListener('click', () => {
         filterPanel.classList.remove('is-open');
         toggleFiltersBtn.setAttribute('aria-expanded', 'false');
-        const activeFiltersExist = state.search || state.subject !== 'all' || state.type !== 'all' || state.year !== 'all';
+        const activeFiltersExist = state.search || state.subject !== 'all' || state.type !== 'all' || state.year !== 'all' || state.grade !== 'all' || state.medium !== 'all';
         if (!activeFiltersExist) {
           toggleFiltersBtn.classList.remove('is-active');
         }
@@ -1691,6 +1922,14 @@ startxref
           state.year = 'all';
           document.querySelector('[data-filter-group="year"] .filter-choice-pill[data-value="all"]').click();
           return;
+        } else if (action === 'clear-grade') {
+          state.grade = 'all';
+          document.querySelector('[data-filter-group="grade"] .filter-choice-pill[data-value="all"]').click();
+          return;
+        } else if (action === 'clear-medium') {
+          state.medium = 'all';
+          document.querySelector('[data-filter-group="medium"] .filter-choice-pill[data-value="all"]').click();
+          return;
         }
 
         applyFiltersAndRender(true);
@@ -1717,6 +1956,28 @@ startxref
           if (resultsSection) {
             resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
+        }
+      });
+
+      // PDF Preview Modal Listeners
+      if (pdfPreviewCloseBtn) {
+        pdfPreviewCloseBtn.addEventListener('click', closePdfPreview);
+      }
+      if (pdfPreviewModal) {
+        pdfPreviewModal.addEventListener('click', (e) => {
+          if (e.target === pdfPreviewModal) closePdfPreview();
+        });
+      }
+      if (pdfPreviewDownloadBtn) {
+        pdfPreviewDownloadBtn.addEventListener('click', async () => {
+          if (activePreviewResource) {
+            await triggerActualDownload(activePreviewResource);
+          }
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pdfPreviewModal && pdfPreviewModal.style.display === 'flex') {
+          closePdfPreview();
         }
       });
 
