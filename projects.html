@@ -152,9 +152,6 @@
     <section class="section" id="upcoming-seminars">
       <div class="container">
         <div class="section__header">
-          <span class="section__eyebrow--bar" style="margin-bottom: 10px;">
-            <span data-en="Active Outreach Campaigns" data-si="ක්‍රියාකාරී ප්‍රජා සහ සහන ව්‍යාපෘති">Active Outreach Campaigns</span>
-          </span>
           <h2 data-en="Active Causes &amp; Target Goals" data-si="ක්‍රියාකාරී ව්‍යාපෘති සහ අරමුදල් ඉලක්ක">Active Causes &amp; Target Goals</h2>
           <p class="section__subtitle" data-en="Support upcoming school seminars, flood recovery cleanup missions, and rural laboratory equipment donations. 100% of public contributions directly reach target beneficiaries." data-si="ඉදිරි පාසල් සම්මන්ත්‍රණ, ගංවතුර සහන මෙහෙයුම් සහ පාසල් විද්‍යාගාර පරිත්‍යාග සඳහා දායක වන්න. ඔබේ ආධාර මුදල් සෘජුවම ප්‍රතිලාභීන් වෙත යොදවනු ලැබේ.">
             Support upcoming school seminars, flood recovery cleanup missions, and rural laboratory equipment donations. 100% of public contributions directly reach target beneficiaries.
@@ -216,7 +213,7 @@
               <svg class="lucide lucide-file-text icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
               <span data-en="View Dean's Endorsement Letter" data-si="පීඨාධිපතිතුමාගේ අනුමත ලිපිය">View Dean's Endorsement Letter</span>
             </button>
-            <button type="button" class="btn btn--primary" onclick="openDonationModal('general')">
+            <button type="button" class="btn btn--dark" onclick="openDonationModal('general')">
               <svg class="lucide lucide-heart-handshake icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
               <span data-en="Give General Outreach Donation" data-si="පොදු අරමුදලට ආධාර කරන්න">Give General Outreach Donation</span>
             </button>
@@ -232,9 +229,6 @@
       <div class="container">
         <div class="past-section-header">
           <div>
-            <span class="section__eyebrow--bar" style="margin-bottom: 10px;">
-              <span data-en="Verified Impact &amp; Archive" data-si="තහවුරු කළ ප්‍රතිඵල සහ ලේඛනාගාරය">Verified Impact &amp; Archive</span>
-            </span>
             <h2 data-en="Completed Projects &amp; Recaps" data-si="පසුගිය ප්‍රජා ව්‍යාපෘති සමාලෝචනය">Completed Projects &amp; Recaps</h2>
             <p class="section__subtitle" data-en="Explore past school seminars, post-disaster flood cleanup missions, equipment handovers, and photographic documentation." data-si="පැවැත්වූ සම්මන්ත්‍රණ, ගංවතුර සහන මෙහෙයුම්, උපකරණ පරිත්‍යාග සහ ඡායාරූප වාර්තා මෙතැනින් නරඹන්න.">
               Explore past school seminars, post-disaster flood cleanup missions, equipment handovers, and photographic documentation.
@@ -336,7 +330,7 @@
             </div>
 
             <!-- Bank Deposit & Online Transfer Guidance -->
-            <div class="bank-transfer-instructions" style="background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 12px; margin-top: 6px; font-size: 0.78rem; color: #CBD5E1; line-height: 1.5;">
+            <div class="bank-transfer-instructions" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 12px; margin-top: 6px; font-size: 0.78rem; color: #E2E8F0; line-height: 1.5;">
               <div style="font-weight: 700; color: var(--clr-accent); margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
                 <svg class="lucide lucide-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <span data-en="How to Transfer" data-si="මුදල් තැන්පත් කරන්නේ කෙසේද?">How to Transfer</span>
@@ -1590,7 +1584,7 @@
       // Empty State
       if (totalItems === 0) {
         container.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: #FFFFFF; border-radius: 12px; border: 1px dashed var(--clr-ruhuna-border);">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: #FFFFFF; border-radius: 12px; border: 1px solid var(--clr-border);">
             <svg class="lucide lucide-inbox" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
             <h3 style="font-size: 1.15rem; color: var(--clr-primary); margin-bottom: 6px;">${isSi ? 'මෙම අංශයේ ඉදිරි ව්‍යාපෘති නැත' : 'No upcoming campaigns in this cause'}</h3>
             <p style="font-size: 0.88rem; color: var(--clr-text-muted); margin-bottom: 16px;">${isSi ? 'සියලුම ක්‍රියාකාරී ව්‍යාපෘති නැරඹීමට පහත බොත්තම ඔබන්න.' : 'Select All Causes to view all active fundraising campaigns.'}</p>
@@ -1661,7 +1655,7 @@
                 </div>
               </div>
 
-              <button type="button" class="btn btn--primary btn--full" onclick="openDonationModal('${proj.id}')">
+              <button type="button" class="btn btn--dark btn--full btn-support-cause" onclick="openDonationModal('${proj.id}')">
                 <svg class="lucide lucide-heart-handshake icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
                 <span>${isSi ? 'ආධාර කරන්න' : 'Support Cause'}</span>
               </button>
@@ -1786,7 +1780,7 @@
       // Empty State
       if (totalItems === 0) {
         container.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: #FFFFFF; border-radius: 12px; border: 1px dashed var(--clr-ruhuna-border);">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: #FFFFFF; border-radius: 12px; border: 1px solid var(--clr-border);">
             <svg class="lucide lucide-search-x" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;" aria-hidden="true"><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             <h3 style="font-size: 1.15rem; color: var(--clr-primary); margin-bottom: 6px;">${isSi ? 'ගැලපෙන ව්‍යාපෘති හමු නොවීය' : 'No matching projects found'}</h3>
             <p style="font-size: 0.88rem; color: var(--clr-text-muted); margin-bottom: 16px;">${isSi ? 'සෙවුම් වචනය වෙනස් කරන්න හෝ සියලු ව්‍යාපෘති තෝරන්න.' : 'Try adjusting your search query or reset the cause filter.'}</p>
