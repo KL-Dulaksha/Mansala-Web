@@ -370,7 +370,12 @@
                 <button type="button" class="btn btn--sm btn--ghost" onclick="clearResourceFile()" style="color: #ef4444; font-size: 11px; padding: 2px 8px; flex-shrink: 0;">Remove</button>
               </div>
             </div>
-            <span class="form-hint" id="m-res-file-hint">Upload a PDF or document. It will be stored and provided for direct student download on the public Study Hub.</span>
+            <span class="form-hint" id="m-res-file-hint">Upload a PDF or document (max 10 MB) to Supabase Storage, or paste an external Google Drive link below for larger files.</span>
+          </div>
+          <div class="form-group mt-3" style="margin-top: 12px;">
+            <label for="m-res-external-url" class="form-label" style="font-weight: 600;">External Link (Google Drive / URL — Optional)</label>
+            <input type="url" id="m-res-external-url" class="form-input" placeholder="https://drive.google.com/file/d/...">
+            <span class="form-hint">Recommended for large past-paper PDFs to preserve free cloud storage quota.</span>
           </div>
         </div>
         <div class="modal-footer">
@@ -475,6 +480,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/dashboard-db.js"></script>
   <!-- Official Lucide Icons Library -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -499,10 +506,13 @@
     }
 
     // Initialize Coordinator Dashboard
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       // 1. Enforce coordinator RBAC authentication
-      currentUser = MansalaAuth.requireAuth('coordinator');
+      currentUser = await MansalaAuth.requireAuth('coordinator');
       if (!currentUser) return;
+
+      // Sync authorized live Supabase collections
+      await MansalaDB.syncAll(currentUser);
 
       // 2. Setup user card
       document.getElementById('sidebar-user-name').textContent = currentUser.name;
@@ -1290,18 +1300,24 @@
 
     async function downloadCurrentAttachedFile() {
       const dataUrl = document.getElementById('m-res-file-data').value;
+      const extUrl = document.getElementById('m-res-external-url') ? document.getElementById('m-res-external-url').value.trim() : '';
       const fileName = document.getElementById('m-res-file-name').value || 'document.pdf';
       const id = document.getElementById('modal-res-id').value;
 
-      let fileToDownload = dataUrl;
-      if (!fileToDownload && id && window.MansalaDB && window.MansalaDB.getResourceFile) {
-        const stored = await window.MansalaDB.getResourceFile(id);
-        if (stored && stored.fileData) fileToDownload = stored.fileData;
+      if (extUrl && /^https?:\/\//i.test(extUrl)) {
+        window.open(extUrl, '_blank', 'noopener,noreferrer');
+        return;
       }
-
-      if (fileToDownload) {
+      if (id && window.MansalaDB && window.MansalaDB.getResourceFile) {
+        const stored = await window.MansalaDB.getResourceFile(id);
+        if (stored && stored.downloadUrl && /^https?:\/\//i.test(stored.downloadUrl)) {
+          window.open(stored.downloadUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      if (dataUrl) {
         const a = document.createElement('a');
-        a.href = fileToDownload;
+        a.href = dataUrl;
         a.download = fileName;
         document.body.appendChild(a);
         a.click();
@@ -1326,6 +1342,7 @@
       document.getElementById('modal-res-title').textContent = 'Upload Learning Material';
       document.getElementById('modal-res-id').value = '';
       document.getElementById('form-resource').reset();
+      if (document.getElementById('m-res-external-url')) document.getElementById('m-res-external-url').value = '';
       clearResourceFile();
       const actEl = document.getElementById('m-res-file-action');
       if (actEl) actEl.value = 'none';
@@ -1347,6 +1364,9 @@
       document.getElementById('m-res-status').value = target.status || 'published';
       document.getElementById('m-res-desc').value = target.desc || '';
       if (document.getElementById('m-res-desc-si')) document.getElementById('m-res-desc-si').value = target.descSi || '';
+      if (document.getElementById('m-res-external-url')) {
+        document.getElementById('m-res-external-url').value = (target.downloadUrl && /^https?:\/\//i.test(target.downloadUrl) && !target.downloadUrl.includes('/storage/v1/object/public/study-materials/')) ? target.downloadUrl : '';
+      }
 
       const fileInput = document.getElementById('m-res-file');
       if (fileInput) fileInput.value = '';
@@ -1401,27 +1421,22 @@
       let fileName = document.getElementById('m-res-file-name').value;
       let fileSize = document.getElementById('m-res-file-size').value;
 
-      // If user selected a new file via input, read it directly
+      let fileObj = null;
       if (fileInput && fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        fileName = file.name;
-        fileSize = file.size > 1024 * 1024
-          ? (file.size / (1024 * 1024)).toFixed(1) + ' MB'
-          : (file.size / 1024).toFixed(0) + ' KB';
-        
-        fileData = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (evt) => resolve(evt.target.result);
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(file);
-        });
+        fileObj = fileInput.files[0];
+        fileName = fileObj.name;
+        fileSize = fileObj.size > 1024 * 1024
+          ? (fileObj.size / (1024 * 1024)).toFixed(1) + ' MB'
+          : (fileObj.size / 1024).toFixed(0) + ' KB';
       }
+
+      const externalUrl = document.getElementById('m-res-external-url') ? document.getElementById('m-res-external-url').value.trim() : '';
 
       const saveBtn = e.target.querySelector('button[type="submit"]');
       const origText = saveBtn ? saveBtn.textContent : '';
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
+        saveBtn.textContent = fileObj ? 'Uploading & saving...' : 'Saving...';
       }
 
       try {
@@ -1436,9 +1451,10 @@
           desc: document.getElementById('m-res-desc').value.trim(),
           descSi: document.getElementById('m-res-desc-si') ? document.getElementById('m-res-desc-si').value.trim() : '',
           grade: 'Grade 10 & 11',
-          size: fileSize || '1.8 MB',
-          fileName: fileName || (document.getElementById('m-res-title').value.trim() + '.pdf'),
-          fileData: fileData || '',
+          size: fileSize || '',
+          fileName: fileName || '',
+          fileObj: fileObj,
+          externalUrl: externalUrl,
           fileAction: action
         };
         if (id) data.id = id;
@@ -1447,7 +1463,7 @@
         closeModal('modal-resource');
         renderResources();
         renderOverview();
-        alert('Learning material successfully saved with attached file!');
+        alert('Learning material successfully saved!');
       } catch (err) {
         console.error(err);
         alert('Failed to save learning resource: ' + (err.message || err));
@@ -1459,9 +1475,9 @@
       }
     }
 
-    function toggleResourcePublish(id) {
+    async function toggleResourcePublish(id) {
       try {
-        MansalaDB.toggleResourceStatus(currentUser, id);
+        await MansalaDB.toggleResourceStatus(currentUser, id);
         updateResourceContextualBar();
         renderResources();
         renderOverview();
@@ -1470,10 +1486,10 @@
       }
     }
 
-    function deleteResourceItem(id) {
+    async function deleteResourceItem(id) {
       if (confirm('Are you sure you want to permanently remove this learning material from the repository?')) {
         try {
-          MansalaDB.deleteResource(currentUser, id);
+          await MansalaDB.deleteResource(currentUser, id);
           selectedResourceIds.delete(id);
           updateResourceContextualBar();
           renderResources();
@@ -1487,9 +1503,9 @@
     // =========================================================================
     // QUIZ ACTIONS & DYNAMIC QUESTION BUILDER
     // =========================================================================
-    function toggleQuizPublish(id) {
+    async function toggleQuizPublish(id) {
       try {
-        MansalaDB.toggleQuizStatus(currentUser, id);
+        await MansalaDB.toggleQuizStatus(currentUser, id);
         updateQuizContextualBar();
         renderQuizzes();
         renderOverview();
@@ -1498,10 +1514,10 @@
       }
     }
 
-    function deleteQuizItem(id) {
+    async function deleteQuizItem(id) {
       if (confirm('Are you sure you want to delete this practice quiz assessment?')) {
         try {
-          MansalaDB.deleteQuiz(currentUser, id);
+          await MansalaDB.deleteQuiz(currentUser, id);
           selectedQuizIds.delete(id);
           updateQuizContextualBar();
           renderQuizzes();
@@ -1706,7 +1722,7 @@
       openModal('modal-quiz');
     }
 
-    function handleQuizSubmit(e) {
+    async function handleQuizSubmit(e) {
       e.preventDefault();
       syncQuestionsFromDOM();
 
@@ -1746,12 +1762,12 @@
         descSi: document.getElementById('m-quiz-desc-si') ? document.getElementById('m-quiz-desc-si').value.trim() : '',
         questions: currentQuizQuestions,
         questionsCount: currentQuizQuestions.length,
-        duration: '~' + Math.max(5, Math.round(currentQuizQuestions.length * 2.5)) + ' min'
+        duration: Math.max(5, Math.round(currentQuizQuestions.length * 2.5))
       };
       if (id) data.id = id;
 
       try {
-        MansalaDB.saveQuiz(currentUser, data);
+        await MansalaDB.saveQuiz(currentUser, data);
         closeModal('modal-quiz');
         renderQuizzes();
         renderOverview();

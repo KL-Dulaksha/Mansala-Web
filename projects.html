@@ -52,15 +52,6 @@
               <span class="nav-dropdown-desc" data-en="Self-Paced Topic Assessments" data-si="ස්වයං අධ්‍යයන මාතෘකා ඇගයීම්">Self-Paced Topic Assessments</span>
             </div>
           </a>
-          <a href="mentorship.html" class="nav-dropdown-item " role="menuitem">
-            <div class="nav-dropdown-icon">
-              <svg class="lucide lucide-users" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title" data-en="1:5 Mentorship" data-si="1:5 උපදේශනය">1:5 Mentorship</span>
-              <span class="nav-dropdown-desc" data-en="Undergraduate Cohort Guidance" data-si="විශ්වවිද්‍යාල ශිෂ්‍ය මගපෙන්වීම">Undergraduate Cohort Guidance</span>
-            </div>
-          </a>
         </div>
       </div>
 
@@ -102,10 +93,6 @@
           <a href="quizzes.html" class="nav-mobile-item-sub ">
             <svg class="lucide lucide-help-circle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span data-en="Practice Quizzes" data-si="ප්‍රශ්නාවලි පුහුණුව">Practice Quizzes</span>
-          </a>
-          <a href="mentorship.html" class="nav-mobile-item-sub ">
-            <svg class="lucide lucide-users" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span data-en="1:5 Mentorship" data-si="1:5 උපදේශනය">1:5 Mentorship</span>
           </a>
 
           <!-- Mobile Action Button -->
@@ -152,8 +139,8 @@
             <span class="projects-kpi-label" data-en="Transparent Financial Record" data-si="විනිවිදභාවයෙන් යුතු ගිණුම්කරණය">Transparent Financial Record</span>
           </div>
           <div class="projects-kpi-item">
-            <span class="projects-kpi-num">1 : 5</span>
-            <span class="projects-kpi-label" data-en="Volunteer Undergrad Mentorship" data-si="විශ්වවිද්‍යාල උපදේශක අනුපාතය">Volunteer Undergrad Mentorship</span>
+            <span class="projects-kpi-num">100%</span>
+            <span class="projects-kpi-label" data-en="Undergraduate Volunteer-Led" data-si="විද්‍යා පීඨ ස්වේච්ඡා මෙහෙවර">Undergraduate Volunteer-Led</span>
           </div>
         </div>
       </div>
@@ -462,7 +449,7 @@
           </div>
           <div>
             <div style="font-size: 0.78rem; color: var(--clr-text-muted); text-transform: uppercase; font-weight: 700;" id="detailVolunteerLabel">Volunteer Team</div>
-            <div style="font-size: 1.05rem; font-weight: 700; color: var(--clr-accent-dark);" id="detailVolunteerTeam">Faculty of Science Undergrads - Cohort 3</div>
+            <div style="font-size: 1.05rem; font-weight: 700; color: var(--clr-accent-dark);" id="detailVolunteerTeam">Faculty of Science Volunteer Team</div>
           </div>
           <div>
             <div style="font-size: 0.78rem; color: var(--clr-text-muted); text-transform: uppercase; font-weight: 700;" id="detailSubjectLabel">Focus Area / Aid Delivered</div>
@@ -587,7 +574,6 @@
         <div class="footer-col">
           <h4 data-en="Programme" data-si="වැඩසටහන">Programme</h4>
           <ul>
-            <li><a href="mentorship.html" data-en="Mentorship" data-si="උපදේශනය">Mentorship</a></li>
             <li><a href="contact.html" data-en="Help Desk" data-si="උපකාරක කවුළුව">Help Desk</a></li>
             <li><a href="about.html#documents" data-en="Documents" data-si="ලේඛන">Documents</a></li>
             <li><a href="login.html" data-en="Staff &amp; Coordinator Portal" data-si="කාර්ය මණ්ඩල සහ සම්බන්ධීකාරක පිවිසුම">Staff &amp; Coordinator Portal</a></li>
@@ -613,6 +599,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>if(typeof lucide==='undefined'){document.write('<script src="js/lucide.js"><\/script>');}</script>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/dashboard-db.js"></script>
 
   <!-- ═══════════════════════════════════════════════
@@ -709,7 +697,7 @@
     "subjectSi": "11 ශ්‍රේණිය ඉලක්කගත ප්‍රශ්න පත්‍ර",
     "targetAmount": 50000,
     "raisedAmount": 18000,
-    "description": "Special paper discussion seminar with step-by-step marking schemes, model questions, and personal mentor consultation for students seeking 'A' passes.",
+    "description": "Special paper discussion seminar with step-by-step marking schemes, model questions, and guided problem walkthroughs for students seeking 'A' passes.",
     "descriptionSi": "වැඩි ලකුණු හිමිවන විද්‍යාව සහ ගණිතය ඒකක ආවරණය කරමින් ලකුණු දීමේ පටිපාටිය සමඟින් පවත්වන විශේෂ වැඩමුළුව."
   },
   {
@@ -969,17 +957,17 @@
     "summary": "Conducted intensive coordinate geometry and chemical reactions workshop with 210 printed revision packs distributed.",
     "summarySi": "විද්‍යාව හා ගණිතය විෂයයන්හි සංකීර්ණ ඒකක ආවරණය කරමින් සිසුන් 210 දෙනෙකුට නොමිලේ අභ්‍යාස පොත් බෙදා දෙන ලදී.",
     "coverImg": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 3 (Mathematics & Chemistry)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Mathematics & Chemistry)",
     "subjectFocus": "Mathematics Geometry & Chemistry Reactions",
     "fullNarrative": "Our undergraduate volunteers held an immersive 7-hour seminar for 210 O/L candidates at the Vijitha Central College Main Hall. The morning session covered speed mathematics and coordinate geometry proofs, while the afternoon session featured live chemistry experiments clarifying acids, bases, and salts. School teachers noted a noticeable surge in student confidence for their upcoming provincial trials.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
-        "caption": "Undergraduate mentors conducting step-by-step theorem proofs on the main hall blackboard."
+        "caption": "Undergraduate volunteers conducting step-by-step theorem proofs on the main hall blackboard."
       },
       {
         "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
-        "caption": "1:5 Small group peer mentorship - 1 mentor assisting 5 students with calculus and coordinate problems."
+        "caption": "Small-group paper discussion with university volunteers assisting students with coordinate geometry problems."
       },
       {
         "url": "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&auto=format&fit=crop&q=80",
@@ -1007,13 +995,13 @@
     "summary": "Specialized focus on Grade 11 Functions, Quadratic Equations, and Physics Mechanics problem solving.",
     "summarySi": "ශ්‍රිත, වර්ගජ සමීකරණ සහ යාන්ත්‍ර විද්‍යාව ගැටලු විසඳීමේ ක්‍රමෝපායන් පිළිබඳ විශේෂ වැඩමුළුව.",
     "coverImg": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 2 (Physics & Applied Maths)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Physics & Applied Maths)",
     "subjectFocus": "Quadratic Equations & Newton Mechanics",
     "fullNarrative": "Focusing on analytical problem-solving skills, 175 students participated in a full day of physics problem breakdowns and algebra practice. Each student completed 40 targeted exam-level questions with individual tutor feedback.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-        "caption": "Interactive physics demonstration on force vectors and pulleys conducted by student mentors."
+        "caption": "Interactive physics demonstration on force vectors and pulleys conducted by student volunteers."
       },
       {
         "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
@@ -1041,9 +1029,9 @@
     "summary": "Hands-on Chemistry stoichiometry masterclass and biology genetics charts for Southern province students.",
     "summarySi": "රසායනික ගණනය කිරීම් සහ ප්‍රවේණිය පිළිබඳ ප්‍රායෝගික පුනරීක්ෂණ සම්මන්ත්‍රණය.",
     "coverImg": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 4 (Chemistry & Botany)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Chemistry & Botany)",
     "subjectFocus": "Stoichiometry & Plant Physiology",
-    "fullNarrative": "Over 190 O/L candidates attended this intensive science workshop. Mentors utilized visual diagrams and interactive demonstrations to de-mystify the most challenging Grade 11 science units.",
+    "fullNarrative": "Over 190 O/L candidates attended this intensive science workshop. Undergraduate facilitators utilized visual diagrams and interactive demonstrations to de-mystify the most challenging Grade 11 science units.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
@@ -1075,7 +1063,7 @@
     "summary": "Simulated Model Exam Paper 1 and 2 walk-through with complete marking breakdown and timing tips.",
     "summarySi": "පූර්ණ ආදර්ශ විභාග ප්‍රශ්න පත්‍ර 1 සහ 2 සාකච්ඡාව සහ කාල කළමනාකරණ උපදෙස්.",
     "coverImg": "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 1 (Core Academic Team)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Core Academic Team)",
     "subjectFocus": "Combined Science & Mathematics Paper 1 & 2",
     "fullNarrative": "With 240 candidates in attendance, this was one of our largest single-day outreach sessions. Students sat for a timed 1-hour model test followed by a 4-hour comprehensive marking walkthrough led by university rank-holders.",
     "gallery": [
@@ -1085,11 +1073,11 @@
       },
       {
         "url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-        "caption": "Cohort leads explaining common traps in multiple choice questions."
+        "caption": "Volunteer leads explaining common traps in multiple choice questions."
       },
       {
         "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-        "caption": "Mentors distributing personalized mark breakdown sheets to each student."
+        "caption": "Undergraduate volunteers distributing mark breakdown sheets to each student."
       }
     ]
   },
@@ -1109,7 +1097,7 @@
     "summary": "Physics electric circuits, current calculations, and ray diagram constructions masterclass.",
     "summarySi": "විද්‍යුත් පරිපථ, ධාරා ගණනය කිරීම් සහ ආලෝක කිරණ සටහන් පිළිබඳ ප්‍රායෝගික වැඩමුළුව.",
     "coverImg": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 5 (Physics Society)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Physics Society)",
     "subjectFocus": "Current Electricity & Optics",
     "fullNarrative": "A targeted seminar helping 160 rural students master complex electric circuit questions, series and parallel resistor calculations, and lens ray diagrams.",
     "gallery": [
@@ -1119,7 +1107,7 @@
       },
       {
         "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
-        "caption": "Undergrad mentor explaining Snell's Law and total internal reflection on blackboard."
+        "caption": "Undergraduate volunteer explaining Snell's Law and total internal reflection on blackboard."
       },
       {
         "url": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
@@ -1143,7 +1131,7 @@
     "summary": "Speed math tricks, probability tree diagrams, and cumulative frequency curves revision.",
     "summarySi": "සම්භාවිතාව, සංචිත සංඛ්‍යාත වක්‍ර සහ ගණිත ගැටලු විසඳීමේ කෙටි ක්‍රම.",
     "coverImg": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 2 (Mathematics Union)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Mathematics Union)",
     "subjectFocus": "Probability & Statistics",
     "fullNarrative": "185 female candidates participated in an energetic session dedicated to eliminating exam fear in mathematics. Focused heavily on probability trees, pie charts, and statistics.",
     "gallery": [
@@ -1177,9 +1165,9 @@
     "summary": "Genetics Punnett squares, plant anatomy, and human circulatory system comprehensive review.",
     "summarySi": "ප්‍රවේණි විද්‍යාව, ශාක ව්‍යුහය සහ මානව රුධිර සංසරණ පද්ධතිය පිළිබඳ පුනරීක්ෂණය.",
     "coverImg": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 6 (Biological Sciences)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Biological Sciences)",
     "subjectFocus": "Genetics & Human Physiology",
-    "fullNarrative": "145 students benefited from focused biology modules. Mentors brought 3D anatomical models from the university zoology laboratory to aid visual learning.",
+    "fullNarrative": "145 students benefited from focused biology modules. Undergraduate facilitators brought 3D anatomical models from the university zoology laboratory to aid visual learning.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
@@ -1207,7 +1195,7 @@
     "summary": "Geometric constructions with compass & ruler, tangent theorems, and circle geometry workshop.",
     "summarySi": "ජ්‍යාමිතික නිර්මාණ, කවකටු භාවිතය සහ වෘත්ත ප්‍රමේයයන් පිළිබඳ පුහුණු වැඩමුළුව.",
     "coverImg": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 3 (Mathematics)",
+    "volunteerTeam": "Faculty of Science Volunteer Team (Mathematics)",
     "subjectFocus": "Geometric Constructions & Circle Theorems",
     "fullNarrative": "Accurate compass and ruler constructions are high-value points on O/L Paper 2. Over 170 candidates learned foolproof steps to construct triangles, tangents, and circumcircles.",
     "gallery": [
@@ -1217,7 +1205,7 @@
       },
       {
         "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-        "caption": "Mentors checking accuracy of student geometric angle bisectors."
+        "caption": "Volunteers checking accuracy of student geometric angle bisectors."
       }
     ]
   },
@@ -1237,7 +1225,7 @@
     "summary": "Rural boundary outreach delivering 130 complete question banks and intensive past paper analysis.",
     "summarySi": "ග්‍රාමීය පාසල් සිසුන් 130 දෙනෙකු සඳහා ප්‍රශ්න පත්‍ර කට්ටල සහ පුනරීක්ෂණ සම්මන්ත්‍රණය.",
     "coverImg": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 1",
+    "volunteerTeam": "Faculty of Science Volunteer Team",
     "subjectFocus": "Combined Science Term Revision",
     "fullNarrative": "Expanding beyond the Southern Province into adjacent rural Kalutara, our team worked with 130 students lacking lab facilities, reviewing 5 years of past paper essays.",
     "gallery": [
@@ -1267,9 +1255,9 @@
     "summary": "Exam technique, stress management, and rapid question solving methods for Deep South candidates.",
     "summarySi": "විභාග උපක්‍රම, මානසික ඒකාග්‍රතාව සහ වේගවත් ගැටලු විසඳීමේ ක්‍රම.",
     "coverImg": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 4",
+    "volunteerTeam": "Faculty of Science Volunteer Team",
     "subjectFocus": "Exam Technique & Mathematics Revision",
-    "fullNarrative": "Our launch seminar for 2026 in Tissamaharama reached 195 students with intensive problem solving sessions and confidence-building mentor panels.",
+    "fullNarrative": "Our launch seminar for 2026 in Tissamaharama reached 195 students with intensive problem solving sessions and confidence-building Q&A panels.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
@@ -1277,7 +1265,7 @@
       },
       {
         "url": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
-        "caption": "One-on-one mentor coaching on trigonometry and elevation angles."
+        "caption": "Volunteer-led walkthrough on trigonometry and elevation angles."
       }
     ]
   },
@@ -1297,7 +1285,7 @@
     "summary": "Core Chemistry acids, bases, and salts analysis with comprehensive exam mark schemes.",
     "summarySi": "අම්ල, භෂ්ම සහ ලවණ ආශ්‍රිත ප්‍රශ්න පත්‍ර විශ්ලේෂණය සහ ලකුණු ලබා ගැනීමේ උපදෙස්.",
     "coverImg": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 1",
+    "volunteerTeam": "Faculty of Science Volunteer Team",
     "subjectFocus": "Acids, Bases & Salts Reaction Rates",
     "fullNarrative": "155 candidates participated in an intensive 6-hour chemistry focus group tackling practical exam equations and titration graph questions.",
     "gallery": [
@@ -1307,7 +1295,7 @@
       },
       {
         "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop&q=80",
-        "caption": "Mentors answering individual student doubts on pH indicators."
+        "caption": "Undergraduate facilitators answering student questions on pH indicators."
       }
     ]
   },
@@ -1327,13 +1315,13 @@
     "summary": "Algebraic fractions, simultaneous equations, and indices foundation masterclass.",
     "summarySi": "වීජීය භාග, යුගල සමීකරණ සහ දර්ශක පිළිබඳ මූලික සංකල්ප පුහුණු වැඩමුළුව.",
     "coverImg": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-    "volunteerTeam": "Faculty of Science Undergrads - Cohort 5",
+    "volunteerTeam": "Faculty of Science Volunteer Team",
     "subjectFocus": "Algebraic Fractions & Indices",
     "fullNarrative": "A high-impact seminar targeting students aiming to convert 'W' and 'S' grades into solid 'C' and 'B' passes in mathematics.",
     "gallery": [
       {
         "url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-        "caption": "Mentors walking through LCM finding in algebraic fractions."
+        "caption": "Volunteers walking through LCM finding in algebraic fractions."
       },
       {
         "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
@@ -1358,14 +1346,17 @@
 
     /* DOM Ready Initialization */
     
-    // Cross-tab synchronization when donations are approved or projects updated in dashboard
-    window.addEventListener('storage', (e) => {
-      if ((!e.key || e.key === 'mansala_db_projects_upcoming' || e.key === 'mansala_projects_upcoming' || e.key === 'mansala_db_donations') && typeof MansalaDB !== 'undefined') {
-        try {
-          UPCOMING_PROJECTS = MansalaDB.getUpcomingProjects(null, { public: true });
-          renderUpcomingSection();
-          populateDonationModalDropdown();
-        } catch (err) {}
+    // Refresh live Supabase data once ready
+    window.addEventListener('mansala:dbready', () => {
+      if (typeof MansalaDB !== 'undefined') {
+        const up = MansalaDB.getUpcomingProjects(null, { public: true });
+        const pa = MansalaDB.getPastProjects(null, { public: true });
+        if (Array.isArray(up) && up.length > 0) UPCOMING_PROJECTS = up;
+        if (Array.isArray(pa) && pa.length > 0) PAST_PROJECTS = pa;
+        renderUpcomingSection();
+        renderPastSection();
+        if (typeof populateProjectSelectDropdown === 'function') populateProjectSelectDropdown();
+        if (typeof populateDonationModalDropdown === 'function') populateDonationModalDropdown();
       }
     });
 
@@ -2039,7 +2030,7 @@
       if (thumbContainer) thumbContainer.innerHTML = '';
     }
 
-    function handleSlipSubmit(event) {
+    async function handleSlipSubmit(event) {
       event.preventDefault();
 
       if (!selectedUploadedFile) {
@@ -2047,7 +2038,13 @@
         return;
       }
 
-      // 1. Collect the form values (before async FileReader)
+      const submitBtn = event.target.querySelector('button[type="submit"]');
+      const origLabel = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Uploading transfer slip...';
+      }
+
       const sel = document.getElementById('donationProjectSelect');
       const pId = sel ? sel.value : 'general';
       let pName = 'General Outreach & Seminar Fund';
@@ -2057,60 +2054,48 @@
       const isAnon = document.getElementById('anonCheckbox') ? document.getElementById('anonCheckbox').checked : false;
       const dName = isAnon ? 'Anonymous Donor' : (document.getElementById('donorNameInput') ? document.getElementById('donorNameInput').value.trim() : 'Anonymous Donor');
 
-      // 2. Convert uploaded file to Base64 data URL via FileReader
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const donationData = {
-          projectId: pId,
-          projectName: pName,
-          amount: 0, // Admin manually verifies receipt and inputs amount on review
-          donorName: dName,
-          email: '',
-          contact: isAnon ? 'Anonymous' : dName,
-          slipUrl: e.target.result, // Base64 data URL (e.g. data:image/png;base64,...)
-          paymentMethod: 'Bank Transfer / Slip Upload',
-          notes: isAnon ? 'Donor requested anonymity on public records.' : ''
-        };
+      const donationData = {
+        projectId: pId,
+        projectName: pName,
+        amount: 0, // Admin manually verifies receipt and inputs amount on review
+        donorName: dName,
+        email: '',
+        contact: isAnon ? 'Anonymous' : dName,
+        slipFile: selectedUploadedFile, // Uploaded directly to private Supabase Storage bucket
+        paymentMethod: 'Bank Transfer / Slip Upload',
+        notes: isAnon ? 'Donor requested anonymity on public records.' : ''
+      };
 
-        // 3. Call MansalaDB.submitDonation(donationData)
-        let refCode = 'MANSALA-TXN-' + Math.floor(1000 + Math.random() * 9000);
-        try {
-          if (typeof MansalaDB !== 'undefined' && typeof MansalaDB.submitDonation === 'function') {
-            const newDonation = MansalaDB.submitDonation(donationData);
-            if (newDonation && newDonation.reference) {
-              refCode = newDonation.reference;
-            }
+      let refCode = 'MANSALA-TXN-' + Math.floor(1000 + Math.random() * 9000);
+      try {
+        if (typeof MansalaDB !== 'undefined' && typeof MansalaDB.submitDonation === 'function') {
+          const newDonation = await MansalaDB.submitDonation(donationData);
+          if (newDonation && newDonation.reference) {
+            refCode = newDonation.reference;
           }
-        } catch (err) {
-          console.warn('Could not record donation to MansalaDB:', err);
         }
-
-        // 4. Display the generated reference ID on the success screen
-        document.getElementById('successRefCode').textContent = refCode;
-
-        // Transition to success state
-        document.getElementById('donationModalMainContent').style.display = 'none';
-        document.getElementById('donationSuccessView').style.display = 'block';
-
-        // Reset form fields
-        document.getElementById('slipUploadForm').reset();
-        clearSlipFile();
-
-        // Refresh project funding bars to reflect new donation
-        if (typeof MansalaDB !== 'undefined') {
-          UPCOMING_PROJECTS = MansalaDB.getUpcomingProjects(null, { public: true });
-          renderUpcomingSection();
+      } catch (err) {
+        console.error('Could not record donation to MansalaDB:', err);
+        alert('Upload failed: ' + (err.message || 'Please check your file (max 5 MB JPG/PNG/WebP/PDF) and try again.'));
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origLabel;
         }
+        return;
+      }
 
-        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-      };
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origLabel;
+      }
 
-      reader.onerror = function() {
-        alert('Failed to read the uploaded slip file. Please try again.');
-      };
+      document.getElementById('successRefCode').textContent = refCode;
+      document.getElementById('donationModalMainContent').style.display = 'none';
+      document.getElementById('donationSuccessView').style.display = 'block';
+      document.getElementById('slipUploadForm').reset();
+      clearSlipFile();
 
-      // Start reading the file as Base64 data URL
-      reader.readAsDataURL(selectedUploadedFile);
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
 
     /* ═══════════════════════════════════════════════

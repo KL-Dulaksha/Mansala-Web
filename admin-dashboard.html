@@ -551,7 +551,7 @@
                 <option value="all">All Categories</option>
                 <option value="Syllabus Guidance">Syllabus Guidance</option>
                 <option value="Resource Request">Resource Request</option>
-                <option value="Mentorship">Mentorship</option>
+                <option value="Projects &amp; Donations">Projects &amp; Donations</option>
                 <option value="Technical Support">Technical Support</option>
                 <option value="General Question">General Question</option>
               </select>
@@ -730,7 +730,12 @@
                 <button type="button" class="btn btn--sm btn--ghost" onclick="clearResourceFile()" style="color: #ef4444; font-size: 11px; padding: 2px 8px; flex-shrink: 0;">Remove</button>
               </div>
             </div>
-            <span class="form-hint" id="m-res-file-hint">Upload a PDF or document. It will be stored and provided for direct student download on the public Study Hub.</span>
+            <span class="form-hint" id="m-res-file-hint">Upload a PDF or document (max 10 MB) to Supabase Storage, or paste an external Google Drive link below for larger files.</span>
+          </div>
+          <div class="form-group mt-3" style="margin-top: 12px;">
+            <label for="m-res-external-url" class="form-label" style="font-weight: 600;">External Link (Google Drive / URL — Optional)</label>
+            <input type="url" id="m-res-external-url" class="form-input" placeholder="https://drive.google.com/file/d/...">
+            <span class="form-hint">Recommended for large past-paper PDFs to preserve free cloud storage quota.</span>
           </div></div>
         <div class="modal-footer">
           <button type="button" class="btn btn--ghost" onclick="closeModal('modal-resource')">Cancel</button>
@@ -1334,6 +1339,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/dashboard-db.js"></script>
   <!-- Official Lucide Icons Library -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -1362,10 +1369,18 @@
     let currentViewingEnquiryId = null;
 
     // Initialize Dashboard
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       // 1. Enforce RBAC authentication
-      currentUser = MansalaAuth.requireAuth('admin');
+      currentUser = await MansalaAuth.requireAuth('admin');
       if (!currentUser) return;
+
+      // Sync authorized live Supabase collections
+      await MansalaDB.syncAll(currentUser);
+
+      // Populate settings fields from DB
+      const s = MansalaDB.getSettings(currentUser);
+      if (document.getElementById('set-coord-email')) document.getElementById('set-coord-email').value = s.notificationEmail || '';
+      if (document.getElementById('set-director-email')) document.getElementById('set-director-email').value = s.directorEmail || '';
 
       // 2. Setup user card
       document.getElementById('sidebar-user-name').textContent = currentUser.name;
@@ -1416,7 +1431,7 @@
         btnAdmin.classList.remove('is-active');
         banner.style.display = 'flex';
         pageHeading.textContent = 'Coordinator Workspace';
-        pageSubheading.textContent = 'Manage assigned learning materials, question assessments, and mentor activities';
+        pageSubheading.textContent = 'Manage assigned learning materials and practice quiz assessments';
         badge.textContent = 'Coordinator View';
         badge.className = 'sidebar-user__role-badge sidebar-user__role-badge--coord';
         if (adminSection) adminSection.style.display = 'none';
@@ -1559,9 +1574,9 @@
             <div class="summary-card__change">↑ ${stats.totalQuizzes} active</div>
           </div>
           <div class="summary-card">
-            <div class="summary-card__label">Assigned Cohorts</div>
-            <div class="summary-card__value">${stats.totalMentors}</div>
-            <div class="summary-card__change">${stats.totalMentees} Mentees Guided</div>
+            <div class="summary-card__label">Questions in Pool</div>
+            <div class="summary-card__value">${stats.totalQuestions || 0}</div>
+            <div class="summary-card__change">Across my active quizzes</div>
           </div>
           <div class="summary-card">
             <div class="summary-card__label">Pending Enquiries</div>
@@ -1808,15 +1823,15 @@
       renderResources();
     }
 
-    function bulkPublishResources(publish) {
+    async function bulkPublishResources(publish) {
       const ids = Array.from(selectedResourceIds);
+      const list = MansalaDB.getResources(currentUser, { workspace: currentWorkspace });
       for (const id of ids) {
-        const list = MansalaDB.getResources(currentUser, { workspace: currentWorkspace });
         const r = list.find(item => item.id === id);
         if (r && ((publish && r.status !== 'published') || (!publish && r.status === 'published'))) {
           try {
-            MansalaDB.toggleResourceStatus(currentUser, id);
-          } catch (e) {}
+            await MansalaDB.toggleResourceStatus(currentUser, id);
+          } catch (e) { console.error(e); }
         }
       }
       clearResourceSelection();
@@ -2106,15 +2121,15 @@
       renderQuizzes();
     }
 
-    function bulkPublishQuizzes(publish) {
+    async function bulkPublishQuizzes(publish) {
       const ids = Array.from(selectedQuizIds);
+      const list = MansalaDB.getQuizzes(currentUser, { workspace: currentWorkspace });
       for (const id of ids) {
-        const list = MansalaDB.getQuizzes(currentUser, { workspace: currentWorkspace });
         const q = list.find(item => item.id === id);
         if (q && ((publish && q.status !== 'published') || (!publish && q.status === 'published'))) {
           try {
-            MansalaDB.toggleQuizStatus(currentUser, id);
-          } catch (e) {}
+            await MansalaDB.toggleQuizStatus(currentUser, id);
+          } catch (e) { console.error(e); }
         }
       }
       clearQuizSelection();
@@ -2122,13 +2137,13 @@
       if (typeof renderOverview === 'function') renderOverview();
     }
 
-    function bulkDeleteQuizzes() {
+    async function bulkDeleteQuizzes() {
       const count = selectedQuizIds.size;
       if (!confirm(`Are you sure you want to permanently delete all ${count} selected quizzes?`)) return;
       const ids = Array.from(selectedQuizIds);
       for (const id of ids) {
         try {
-          MansalaDB.deleteQuiz(currentUser, id);
+          await MansalaDB.deleteQuiz(currentUser, id);
         } catch (e) {
           console.error(e);
         }
@@ -2392,13 +2407,13 @@
       }
     }
 
-    function toggleSingleCoordinatorStatus(id) {
+    async function toggleSingleCoordinatorStatus(id) {
       try {
         const all = MansalaDB.getCoordinators(currentUser);
         const coord = all.find(c => c.id === id);
         if (!coord) return;
         const newStatus = coord.status === 'Active' ? 'Suspended' : 'Active';
-        MansalaDB.updateCoordinator(currentUser, id, { status: newStatus });
+        await MansalaDB.updateCoordinator(currentUser, id, { status: newStatus });
         updateCoordinatorContextualBar();
         renderCoordinators();
         renderOverview();
@@ -2408,38 +2423,38 @@
       }
     }
 
-    function bulkSetCoordinatorStatus(status) {
+    async function bulkSetCoordinatorStatus(status) {
       const ids = Array.from(selectedCoordinatorIds);
       if (ids.length === 0) return;
       if (!confirm(`Set status of ${ids.length} selected coordinator(s) to "${status}"?`)) return;
       let count = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.updateCoordinator(currentUser, id, { status: status });
+          await MansalaDB.updateCoordinator(currentUser, id, { status: status });
           count++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearCoordinatorSelection();
       renderCoordinators();
       renderOverview();
       alert(`Updated status of ${count} coordinator(s) to ${status}.`);
     }
 
-    function bulkDeleteCoordinators() {
+    async function bulkDeleteCoordinators() {
       const ids = Array.from(selectedCoordinatorIds);
       if (ids.length === 0) return;
       if (!confirm(`Are you sure you want to permanently remove ${ids.length} selected coordinator account(s)?`)) return;
       let count = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.deleteCoordinator(currentUser, id);
+          await MansalaDB.deleteCoordinator(currentUser, id);
           count++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearCoordinatorSelection();
       renderCoordinators();
       renderOverview();
@@ -2692,13 +2707,13 @@
       }
     }
 
-    function toggleSingleEnquiryStatus(id) {
+    async function toggleSingleEnquiryStatus(id) {
       try {
         const all = MansalaDB.getEnquiries(currentUser);
         const enq = all.find(e => e.id === id);
         if (!enq) return;
-        const newStatus = (enq.status || '').toLowerCase() === 'resolved' ? 'pending' : 'resolved';
-        MansalaDB.updateEnquiryStatus(currentUser, id, newStatus);
+        const newStatus = (enq.status || '').toLowerCase() === 'resolved' ? 'Pending' : 'Resolved';
+        await MansalaDB.updateEnquiryStatus(currentUser, id, newStatus);
         updateEnquiryContextualBar();
         renderEnquiries();
         renderOverview();
@@ -2707,10 +2722,10 @@
       }
     }
 
-    function deleteSingleEnquiry(id) {
+    async function deleteSingleEnquiry(id) {
       if (!confirm('Are you sure you want to delete this enquiry record?')) return;
       try {
-        MansalaDB.deleteEnquiry(currentUser, id);
+        await MansalaDB.deleteEnquiry(currentUser, id);
         selectedEnquiryIds.delete(id);
         updateEnquiryContextualBar();
         renderEnquiries();
@@ -2720,38 +2735,39 @@
       }
     }
 
-    function bulkSetEnquiryStatus(status) {
+    async function bulkSetEnquiryStatus(status) {
       const ids = Array.from(selectedEnquiryIds);
       if (ids.length === 0) return;
-      if (!confirm(`Mark ${ids.length} selected enquiry(ies) as ${status}?`)) return;
+      const normalized = String(status).toLowerCase() === 'resolved' ? 'Resolved' : (String(status).toLowerCase() === 'in progress' ? 'In Progress' : 'Pending');
+      if (!confirm(`Mark ${ids.length} selected enquiry(ies) as ${normalized}?`)) return;
       let count = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.updateEnquiryStatus(currentUser, id, status);
+          await MansalaDB.updateEnquiryStatus(currentUser, id, normalized);
           count++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearEnquirySelection();
       renderEnquiries();
       renderOverview();
-      alert(`Updated ${count} enquiry(ies) to ${status}.`);
+      alert(`Updated ${count} enquiry(ies) to ${normalized}.`);
     }
 
-    function bulkDeleteEnquiries() {
+    async function bulkDeleteEnquiries() {
       const ids = Array.from(selectedEnquiryIds);
       if (ids.length === 0) return;
       if (!confirm(`Are you sure you want to permanently delete ${ids.length} selected enquiry record(s)?`)) return;
       let count = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.deleteEnquiry(currentUser, id);
+          await MansalaDB.deleteEnquiry(currentUser, id);
           count++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearEnquirySelection();
       renderEnquiries();
       renderOverview();
@@ -2934,18 +2950,24 @@
 
     async function downloadCurrentAttachedFile() {
       const dataUrl = document.getElementById('m-res-file-data').value;
+      const extUrl = document.getElementById('m-res-external-url') ? document.getElementById('m-res-external-url').value.trim() : '';
       const fileName = document.getElementById('m-res-file-name').value || 'document.pdf';
       const id = document.getElementById('modal-res-id').value;
 
-      let fileToDownload = dataUrl;
-      if (!fileToDownload && id && window.MansalaDB && window.MansalaDB.getResourceFile) {
-        const stored = await window.MansalaDB.getResourceFile(id);
-        if (stored && stored.fileData) fileToDownload = stored.fileData;
+      if (extUrl && /^https?:\/\//i.test(extUrl)) {
+        window.open(extUrl, '_blank', 'noopener,noreferrer');
+        return;
       }
-
-      if (fileToDownload) {
+      if (id && window.MansalaDB && window.MansalaDB.getResourceFile) {
+        const stored = await window.MansalaDB.getResourceFile(id);
+        if (stored && stored.downloadUrl && /^https?:\/\//i.test(stored.downloadUrl)) {
+          window.open(stored.downloadUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      if (dataUrl) {
         const a = document.createElement('a');
-        a.href = fileToDownload;
+        a.href = dataUrl;
         a.download = fileName;
         document.body.appendChild(a);
         a.click();
@@ -2970,6 +2992,7 @@
       document.getElementById('modal-res-title').textContent = 'Upload Learning Material';
       document.getElementById('modal-res-id').value = '';
       document.getElementById('form-resource').reset();
+      if (document.getElementById('m-res-external-url')) document.getElementById('m-res-external-url').value = '';
       clearResourceFile();
       const actEl = document.getElementById('m-res-file-action');
       if (actEl) actEl.value = 'none';
@@ -2991,6 +3014,9 @@
       document.getElementById('m-res-status').value = target.status || 'published';
       document.getElementById('m-res-desc').value = target.desc || '';
       if (document.getElementById('m-res-desc-si')) document.getElementById('m-res-desc-si').value = target.descSi || '';
+      if (document.getElementById('m-res-external-url')) {
+        document.getElementById('m-res-external-url').value = (target.downloadUrl && /^https?:\/\//i.test(target.downloadUrl) && !target.downloadUrl.includes('/storage/v1/object/public/study-materials/')) ? target.downloadUrl : '';
+      }
 
       const fileInput = document.getElementById('m-res-file');
       if (fileInput) fileInput.value = '';
@@ -3045,27 +3071,22 @@
       let fileName = document.getElementById('m-res-file-name').value;
       let fileSize = document.getElementById('m-res-file-size').value;
 
-      // If user selected a new file via input, read it directly with await
+      let fileObj = null;
       if (fileInput && fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        fileName = file.name;
-        fileSize = file.size > 1024 * 1024
-          ? (file.size / (1024 * 1024)).toFixed(1) + ' MB'
-          : (file.size / 1024).toFixed(0) + ' KB';
-        
-        fileData = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (evt) => resolve(evt.target.result);
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(file);
-        });
+        fileObj = fileInput.files[0];
+        fileName = fileObj.name;
+        fileSize = fileObj.size > 1024 * 1024
+          ? (fileObj.size / (1024 * 1024)).toFixed(1) + ' MB'
+          : (fileObj.size / 1024).toFixed(0) + ' KB';
       }
+
+      const externalUrl = document.getElementById('m-res-external-url') ? document.getElementById('m-res-external-url').value.trim() : '';
 
       const saveBtn = e.target.querySelector('button[type="submit"]');
       const origText = saveBtn ? saveBtn.textContent : '';
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
+        saveBtn.textContent = fileObj ? 'Uploading & saving...' : 'Saving...';
       }
 
       try {
@@ -3080,9 +3101,10 @@
           desc: document.getElementById('m-res-desc').value.trim(),
           descSi: document.getElementById('m-res-desc-si') ? document.getElementById('m-res-desc-si').value.trim() : '',
           grade: 'Grade 10 & 11',
-          size: fileSize || '1.8 MB',
-          fileName: fileName || (document.getElementById('m-res-title').value.trim() + '.pdf'),
-          fileData: fileData || '',
+          size: fileSize || '',
+          fileName: fileName || '',
+          fileObj: fileObj,
+          externalUrl: externalUrl,
           fileAction: action
         };
         if (id) data.id = id;
@@ -3091,7 +3113,7 @@
         closeModal('modal-resource');
         renderResources();
         if (typeof renderOverview === 'function') renderOverview();
-        alert('Learning material successfully saved with attached file!');
+        alert('Learning material successfully saved!');
       } catch (err) {
         console.error(err);
         alert('Failed to save learning resource: ' + (err.message || err));
@@ -3103,9 +3125,9 @@
       }
     }
 
-    function toggleResourcePublish(id) {
+    async function toggleResourcePublish(id) {
       try {
-        MansalaDB.toggleResourceStatus(currentUser, id);
+        await MansalaDB.toggleResourceStatus(currentUser, id);
         renderResources();
         renderOverview();
       } catch (err) {
@@ -3113,10 +3135,10 @@
       }
     }
 
-    function deleteResourceItem(id) {
+    async function deleteResourceItem(id) {
       if (confirm('Are you sure you want to permanently remove this learning material from the repository?')) {
         try {
-          MansalaDB.deleteResource(currentUser, id);
+          await MansalaDB.deleteResource(currentUser, id);
           renderResources();
           renderOverview();
         } catch (err) {
@@ -3126,9 +3148,9 @@
     }
 
     // Quiz Actions
-    function toggleQuizPublish(id) {
+    async function toggleQuizPublish(id) {
       try {
-        MansalaDB.toggleQuizStatus(currentUser, id);
+        await MansalaDB.toggleQuizStatus(currentUser, id);
         renderQuizzes();
         renderOverview();
       } catch (err) {
@@ -3136,10 +3158,10 @@
       }
     }
 
-    function deleteQuizItem(id) {
+    async function deleteQuizItem(id) {
       if (confirm('Are you sure you want to delete this practice quiz assessment?')) {
         try {
-          MansalaDB.deleteQuiz(currentUser, id);
+          await MansalaDB.deleteQuiz(currentUser, id);
           renderQuizzes();
           renderOverview();
         } catch (err) {
@@ -3163,11 +3185,11 @@
       openModal('modal-enquiry');
     }
 
-    function saveEnquiryStatus() {
+    async function saveEnquiryStatus() {
       if (!currentViewingEnquiryId) return;
       const newStatus = document.getElementById('m-enq-status-select').value;
       try {
-        MansalaDB.updateEnquiryStatus(currentUser, currentViewingEnquiryId, newStatus);
+        await MansalaDB.updateEnquiryStatus(currentUser, currentViewingEnquiryId, newStatus);
         closeModal('modal-enquiry');
         updateEnquiryContextualBar();
         renderEnquiries();
@@ -3206,9 +3228,9 @@
       document.getElementById('m-coord-name').value = target.name || '';
       document.getElementById('m-coord-username').value = target.username || '';
       document.getElementById('m-coord-email').value = target.email || '';
-      document.getElementById('m-coord-password').value = target.password || '';
-      document.getElementById('m-coord-password-label').textContent = 'Account Password';
-      document.getElementById('m-coord-password-hint').textContent = 'Change this password anytime if the coordinator needs a reset.';
+      document.getElementById('m-coord-password').value = '';
+      document.getElementById('m-coord-password-label').textContent = 'New Password (Optional)';
+      document.getElementById('m-coord-password-hint').textContent = 'Leave blank to keep the existing Supabase Auth password, or enter a new password (min 6 chars) to reset it.';
       document.getElementById('m-coord-dept').value = target.department || '';
       document.getElementById('m-coord-subject').value = target.assignedSubject || 'Science';
       document.getElementById('m-coord-title').value = target.title || '';
@@ -3254,17 +3276,17 @@
       const coordinators = MansalaDB.getCoordinators(currentUser);
       const target = coordinators.find(c => c.id === id);
       if (!target) return;
-      alert(`Coordinator Login Credentials:\n\nName: ${target.name}\nUsername: ${target.username}\nEmail: ${target.email}\nPassword: ${target.password}\n\nSubject: ${target.assignedSubject}\nStatus: ${target.status}`);
+      alert(`Coordinator Account:\n\nName: ${target.name}\nUsername: ${target.username}\nEmail: ${target.email}\nSubject: ${target.assignedSubject}\nStatus: ${target.status}\n\nNote: Passwords are encrypted securely by Supabase Auth and cannot be viewed. Use Edit to set a new password.`);
     }
 
-    function deleteCoordinatorItem(id) {
+    async function deleteCoordinatorItem(id) {
       const coordinators = MansalaDB.getCoordinators(currentUser);
       const target = coordinators.find(c => c.id === id);
       if (!target) return;
 
       if (confirm(`Are you sure you want to delete coordinator "${target.name}" (@${target.username})?\n\nThis will revoke their access to the coordinator portal. Their existing uploaded learning resources and quizzes will be preserved in the archive.`)) {
         try {
-          MansalaDB.deleteCoordinator(currentUser, id);
+          await MansalaDB.deleteCoordinator(currentUser, id);
           selectedCoordinatorIds.delete(id);
           updateCoordinatorContextualBar();
           renderCoordinators();
@@ -3276,7 +3298,7 @@
       }
     }
 
-    function handleCoordinatorSave(e) {
+    async function handleCoordinatorSave(e) {
       e.preventDefault();
       const id = document.getElementById('m-coord-id').value;
       const data = {
@@ -3293,10 +3315,11 @@
 
       try {
         if (!id) {
-          MansalaDB.createCoordinator(currentUser, data);
-          alert(`Coordinator account successfully provisioned for ${data.name}!\n\nUsername: @${data.username}\nPassword: ${data.password}`);
+          await MansalaDB.createCoordinator(currentUser, data);
+          alert(`Coordinator account successfully provisioned for ${data.name}!\n\nUsername: @${data.username}\nEmail: ${data.email}\nPassword: ${data.password}`);
         } else {
-          MansalaDB.updateCoordinator(currentUser, id, data);
+          if (!data.password) delete data.password;
+          await MansalaDB.updateCoordinator(currentUser, id, data);
           alert('Coordinator account and credentials updated successfully!');
         }
         closeModal('modal-coordinator');
@@ -3308,7 +3331,7 @@
     }
 
     // Settings
-    function handleSettingsSave(e) {
+    async function handleSettingsSave(e) {
       e.preventDefault();
       const settings = {
         notificationEmail: document.getElementById('set-coord-email').value.trim(),
@@ -3316,7 +3339,7 @@
       };
 
       try {
-        MansalaDB.saveSettings(currentUser, settings);
+        await MansalaDB.saveSettings(currentUser, settings);
         alert('Institutional configuration saved successfully!');
       } catch (err) {
         alert(err.message);
@@ -3527,7 +3550,7 @@
       openModal('modal-quiz');
     }
 
-    function handleQuizSubmit(e) {
+    async function handleQuizSubmit(e) {
       e.preventDefault();
       syncQuestionsFromDOM();
 
@@ -3567,12 +3590,12 @@
         descSi: document.getElementById('m-quiz-desc-si') ? document.getElementById('m-quiz-desc-si').value.trim() : '',
         questions: currentQuizQuestions,
         questionsCount: currentQuizQuestions.length,
-        duration: '~' + Math.max(5, Math.round(currentQuizQuestions.length * 2.5)) + ' min'
+        duration: Math.max(5, Math.round(currentQuizQuestions.length * 2.5))
       };
       if (id) data.id = id;
 
       try {
-        MansalaDB.saveQuiz(currentUser, data);
+        await MansalaDB.saveQuiz(currentUser, data);
         closeModal('modal-quiz');
         renderQuizzes();
         renderOverview();
@@ -3720,7 +3743,7 @@
       renderProjects();
     }
 
-    function bulkCompleteProjects() {
+    async function bulkCompleteProjects() {
       const ids = Array.from(selectedProjectIds);
       const upcoming = MansalaDB.getUpcomingProjects(currentUser);
       const upIds = ids.filter(id => upcoming.some(p => p.id === id));
@@ -3736,13 +3759,13 @@
       for (const id of upIds) {
         const proj = upcoming.find(p => p.id === id);
         if (proj) {
-          MansalaDB.completeUpcomingProject(currentUser, id, {
+          await MansalaDB.completeUpcomingProject(currentUser, id, {
             dateHeld: proj.date || 'November 2026',
             studentsReached: proj.targetStudents || 100,
             beneficiaryText: proj.beneficiaryText || 'Students & Families',
             volunteerTeam: proj.volunteerTeam || 'Undergraduate Team',
-            summary: proj.desc || proj.focusArea || 'Project successfully conducted by faculty undergrads.',
-            fullNarrative: proj.desc || 'Comprehensive community initiative conducted successfully.',
+            summary: proj.description || proj.desc || 'Project successfully conducted by faculty undergrads.',
+            fullNarrative: proj.description || proj.desc || 'Comprehensive community initiative conducted successfully.',
             coverImg: proj.coverImg || 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80',
             gallery: []
           });
@@ -3753,16 +3776,16 @@
       if (typeof renderOverview === 'function') renderOverview();
     }
 
-    function bulkDeleteProjects() {
+    async function bulkDeleteProjects() {
       const count = selectedProjectIds.size;
       if (!confirm(`Are you sure you want to permanently delete all ${count} selected project records?`)) return;
       const ids = Array.from(selectedProjectIds);
       const upcoming = MansalaDB.getUpcomingProjects(currentUser);
       for (const id of ids) {
         if (upcoming.some(p => p.id === id)) {
-          MansalaDB.deleteUpcomingProject(currentUser, id);
+          await MansalaDB.deleteUpcomingProject(currentUser, id);
         } else {
-          MansalaDB.deletePastProject(currentUser, id);
+          await MansalaDB.deletePastProject(currentUser, id);
         }
       }
       clearProjectSelection();
@@ -3989,7 +4012,7 @@
       openModal('modal-upcoming-project');
     }
 
-    function handleUpcomingProjectSubmit(e) {
+    async function handleUpcomingProjectSubmit(e) {
       e.preventDefault();
       const id = document.getElementById('modal-upcoming-id').value;
       const cat = document.getElementById('m-proj-category').value;
@@ -4032,7 +4055,7 @@
       if (id) data.id = id;
 
       try {
-        MansalaDB.saveUpcomingProject(currentUser, data);
+        await MansalaDB.saveUpcomingProject(currentUser, data);
         closeModal('modal-upcoming-project');
         renderProjects();
         renderOverview();
@@ -4042,65 +4065,15 @@
       }
     }
 
-    function deleteUpcomingProject(id) {
+    async function deleteUpcomingProject(id) {
       if (confirm('Are you sure you want to delete this upcoming campaign?')) {
         try {
-          MansalaDB.deleteUpcomingProject(currentUser, id);
+          await MansalaDB.deleteUpcomingProject(currentUser, id);
           renderProjects();
           renderOverview();
         } catch (err) {
           alert(err.message);
         }
-      }
-    }
-
-    // =========================================================================
-    // COMPLETE PROJECT WORKFLOW (TRANSITION UPCOMING TO PAST)
-    // =========================================================================
-    function openCompleteProjectModal(id) {
-      const list = MansalaDB.getUpcomingProjects(currentUser);
-      const target = list.find(p => p.id === id);
-      if (!target) return;
-
-      document.getElementById('modal-complete-project-id').value = target.id;
-      document.getElementById('m-complete-school').value = `${target.schoolName} (${target.district} District)`;
-      document.getElementById('m-complete-date').value = target.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      document.getElementById('m-complete-beneficiaries').value = target.beneficiaryText || (target.targetStudents ? `${target.targetStudents} Beneficiaries Reached` : '180 Beneficiaries Reached');
-      document.getElementById('m-complete-team').value = target.volunteerTeam || 'Students Union Undergrads - Faculty of Science';
-      document.getElementById('m-complete-summary').value = target.description || 'Successfully completed field mission with undergraduate volunteers.';
-      document.getElementById('m-complete-narrative').value = `Our undergraduate volunteers from the University of Ruhuna conducted this mission for ${target.schoolName}. Impact goals were achieved successfully.`;
-      document.getElementById('m-complete-cover').value = 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80';
-
-      openModal('modal-complete-project');
-    }
-
-    function handleCompleteProjectSubmit(e) {
-      e.preventDefault();
-      const projId = document.getElementById('modal-complete-project-id').value;
-      const benText = document.getElementById('m-complete-beneficiaries').value.trim();
-      let numReached = 180;
-      const match = benText.match(/\d+/);
-      if (match) numReached = parseInt(match[0], 10);
-
-      const data = {
-        dateHeld: document.getElementById('m-complete-date').value.trim(),
-        studentsReached: numReached,
-        beneficiaryText: benText,
-        beneficiaryShort: benText,
-        volunteerTeam: document.getElementById('m-complete-team').value.trim(),
-        summary: document.getElementById('m-complete-summary').value.trim(),
-        fullNarrative: document.getElementById('m-complete-narrative').value.trim(),
-        coverImg: document.getElementById('m-complete-cover').value.trim() || 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800'
-      };
-
-      try {
-        MansalaDB.markProjectCompleted(currentUser, projId, data);
-        closeModal('modal-complete-project');
-        renderProjects();
-        renderOverview();
-        alert('Campaign marked as completed and moved to the Completed Projects Showcase!');
-      } catch (err) {
-        alert(err.message);
       }
     }
 
@@ -4313,7 +4286,7 @@
       openModal('modal-past-project');
     }
 
-    function handlePastProjectSubmit(e) {
+    async function handlePastProjectSubmit(e) {
       e.preventDefault();
       syncGalleryFromDOM();
 
@@ -4372,7 +4345,7 @@
       if (id) data.id = id;
 
       try {
-        MansalaDB.savePastProject(currentUser, data);
+        await MansalaDB.savePastProject(currentUser, data);
         closeModal('modal-past-project');
         renderProjects();
         renderOverview();
@@ -4382,10 +4355,10 @@
       }
     }
 
-    function deletePastProject(id) {
+    async function deletePastProject(id) {
       if (confirm('Are you sure you want to delete this completed project showcase?')) {
         try {
-          MansalaDB.deletePastProject(currentUser, id);
+          await MansalaDB.deletePastProject(currentUser, id);
           renderProjects();
           renderOverview();
         } catch (err) {
@@ -4414,7 +4387,7 @@
       openModal('modal-complete-project');
     }
 
-    function handleCompleteProjectSubmit(e) {
+    async function handleCompleteProjectSubmit(e) {
       e.preventDefault();
       const projId = document.getElementById('modal-complete-project-id').value;
       const benText = document.getElementById('m-complete-beneficiaries').value.trim();
@@ -4434,7 +4407,7 @@
       };
 
       try {
-        MansalaDB.markProjectCompleted(currentUser, projId, data);
+        await MansalaDB.markProjectCompleted(currentUser, projId, data);
         closeModal('modal-complete-project');
         renderProjects();
         renderOverview();
@@ -4578,7 +4551,7 @@
       updateDonationContextualBar();
     }
 
-    function bulkApproveDonations() {
+    async function bulkApproveDonations() {
       const ids = Array.from(selectedDonationIds);
       if (ids.length === 0) return;
       const all = MansalaDB.getDonations(currentUser);
@@ -4592,17 +4565,17 @@
       }
       if (!confirm(`Approve ${ids.length} selected donation slip(s) and credit funds to their target campaigns?`)) return;
       let approvedCount = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
           const d = all.find(x => x.id === id);
           if (d) {
-            MansalaDB.updateDonationStatus(currentUser, id, 'approved', 'Bulk approved by administrator audit', d.amount);
+            await MansalaDB.updateDonationStatus(currentUser, id, 'approved', 'Bulk approved by administrator audit', d.amount);
             approvedCount++;
           }
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearDonationSelection();
       renderDonations();
       renderProjects();
@@ -4610,19 +4583,19 @@
       alert(`Successfully approved ${approvedCount} donation slip(s).`);
     }
 
-    function bulkRejectDonations() {
+    async function bulkRejectDonations() {
       const ids = Array.from(selectedDonationIds);
       if (ids.length === 0) return;
       if (!confirm(`Mark ${ids.length} selected donation slip(s) as rejected?`)) return;
       let count = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.updateDonationStatus(currentUser, id, 'rejected', 'Bulk rejected by administrator audit');
+          await MansalaDB.updateDonationStatus(currentUser, id, 'rejected', 'Bulk rejected by administrator audit');
           count++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearDonationSelection();
       renderDonations();
       renderProjects();
@@ -4630,7 +4603,7 @@
       alert(`Marked ${count} donation slip(s) as rejected.`);
     }
 
-    function bulkDeleteDonations() {
+    async function bulkDeleteDonations() {
       const ids = Array.from(selectedDonationIds);
       if (ids.length === 0) return;
       const all = MansalaDB.getDonations(currentUser);
@@ -4644,14 +4617,14 @@
       }
       if (!confirm(confirmMsg)) return;
       let deletedCount = 0;
-      ids.forEach(id => {
+      for (const id of ids) {
         try {
-          MansalaDB.deleteDonation(currentUser, id);
+          await MansalaDB.deleteDonation(currentUser, id);
           deletedCount++;
         } catch (e) {
           console.error(e);
         }
-      });
+      }
       clearDonationSelection();
       renderDonations();
       renderProjects();
@@ -4845,7 +4818,7 @@
       renderTablePagination('don-pagination-controls', 'don-pagination-info', donationPageState.page, totalPages, totalItems, donationPageState.pageSize, 'changeDonationPage', 'donation slips');
     }
 
-    function viewDonationSlip(id) {
+    async function viewDonationSlip(id) {
       const all = MansalaDB.getDonations(currentUser);
       const don = all.find(d => d.id === id);
       if (!don) return;
@@ -4882,9 +4855,25 @@
       document.getElementById('slip-admin-notes').value = don.adminNotes || '';
 
       const wrapper = document.getElementById('slip-image-wrapper');
-      // If slipUrl exists, render it; otherwise render simulated SVG receipt
-      if (don.slipUrl && (don.slipUrl.startsWith('data:') || (don.slipUrl.startsWith('http') && !don.slipUrl.includes('sample-slip')))) {
-        wrapper.innerHTML = `<img src="${don.slipUrl}" class="slip-preview-img" alt="Donation Transfer Slip" style="max-width: 100%; max-height: 420px; border-radius: 6px; object-fit: contain;">`;
+      wrapper.innerHTML = '<p style="color:#94a3b8;padding:24px;text-align:center;">Loading private transfer slip...</p>';
+      openModal('modal-view-slip');
+
+      let resolved = { url: null, isPdf: false };
+      if (window.MansalaDB && typeof window.MansalaDB.getDonationSlipUrl === 'function') {
+        resolved = await MansalaDB.getDonationSlipUrl(don);
+      }
+
+      if (resolved && resolved.url) {
+        if (resolved.isPdf) {
+          wrapper.innerHTML = `
+            <div style="text-align:center;">
+              <iframe src="${resolved.url}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" title="Donation Transfer Slip PDF"></iframe>
+              <a href="${resolved.url}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm" style="margin-top:10px;display:inline-flex;">Open PDF in New Tab</a>
+            </div>
+          `;
+        } else {
+          wrapper.innerHTML = `<img src="${resolved.url}" class="slip-preview-img" alt="Donation Transfer Slip" style="max-width: 100%; max-height: 420px; border-radius: 6px; object-fit: contain;">`;
+        }
       } else {
         const amtReceiptText = Number(don.amount) > 0 ? `LKR ${Number(don.amount).toLocaleString()}.00` : '[ Awaiting Admin Verification ]';
         wrapper.innerHTML = `
@@ -4894,25 +4883,23 @@
               <p style="margin: 2px 0; font-size: 0.8rem; color: #6b7280;">Online Fund Transfer Receipt</p>
             </div>
             <div style="font-size: 0.82rem; line-height: 1.6;">
-              <div><strong>TXN ID:</strong> ${don.reference || 'BOC-992144'}</div>
-              <div><strong>DATE:</strong> ${don.date}</div>
+              <div><strong>TXN ID:</strong> ${escapeHtml(don.reference || 'BOC-992144')}</div>
+              <div><strong>DATE:</strong> ${escapeHtml(don.date)}</div>
               <div><strong>BENEFICIARY:</strong> Faculty of Science Dean's Fund</div>
               <div><strong>ACCOUNT:</strong> 00084729104</div>
-              <div><strong>DONOR:</strong> ${don.donorName}</div>
-              <div><strong>PURPOSE:</strong> ${don.projectName}</div>
+              <div><strong>DONOR:</strong> ${escapeHtml(don.donorName)}</div>
+              <div><strong>PURPOSE:</strong> ${escapeHtml(don.projectName)}</div>
               <div style="margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 8px; font-size: 1rem; font-weight: bold; color: #10b981;">
                 AMOUNT: ${amtReceiptText}
               </div>
-              <div style="color: #6b7280; font-size: 0.75rem; margin-top: 6px;">STATUS: ELECTRONIC FUNDS VERIFIED</div>
+              <div style="color: #6b7280; font-size: 0.75rem; margin-top: 6px;">STATUS: ${resolved && resolved.error ? 'SIGNED URL ERROR' : 'SAMPLE SEED RECORD'}</div>
             </div>
           </div>
         `;
       }
-
-      openModal('modal-view-slip');
     }
 
-    function executeSlipApprove() {
+    async function executeSlipApprove() {
       const id = document.getElementById('modal-slip-don-id').value;
       const notes = document.getElementById('slip-admin-notes').value.trim();
       const verifiedInput = document.getElementById('slip-verified-amount');
@@ -4924,38 +4911,38 @@
         return;
       }
 
-      approveDonation(id, notes, verifiedAmt);
+      await approveDonation(id, notes, verifiedAmt);
       closeModal('modal-view-slip');
     }
 
-    function executeSlipReject() {
+    async function executeSlipReject() {
       const id = document.getElementById('modal-slip-don-id').value;
       const notes = document.getElementById('slip-admin-notes').value.trim();
-      rejectDonation(id, notes);
+      await rejectDonation(id, notes);
       closeModal('modal-view-slip');
     }
 
-    function executeSlipDelete() {
+    async function executeSlipDelete() {
       const id = document.getElementById('modal-slip-don-id').value;
       if (!id) return;
       closeModal('modal-view-slip');
-      deleteDonationItem(id);
+      await deleteDonationItem(id);
     }
 
-    function approveDonation(id, notes, verifiedAmt) {
+    async function approveDonation(id, notes, verifiedAmt) {
       try {
         const all = MansalaDB.getDonations(currentUser);
         const don = all.find(d => d.id === id);
         if (!don) return;
 
         if (!verifiedAmt && (!don.amount || Number(don.amount) <= 0)) {
-          viewDonationSlip(id);
+          await viewDonationSlip(id);
           alert('Please review the transfer slip and enter the verified donation amount before approving.');
           return;
         }
 
         const finalAmount = verifiedAmt || don.amount;
-        MansalaDB.updateDonationStatus(currentUser, id, 'approved', notes, finalAmount);
+        await MansalaDB.updateDonationStatus(currentUser, id, 'approved', notes, finalAmount);
         renderDonations();
         renderProjects();
         renderOverview();
@@ -4965,9 +4952,9 @@
       }
     }
 
-    function rejectDonation(id, notes) {
+    async function rejectDonation(id, notes) {
       try {
-        MansalaDB.updateDonationStatus(currentUser, id, 'rejected', notes || 'Rejected by administrator audit');
+        await MansalaDB.updateDonationStatus(currentUser, id, 'rejected', notes || 'Rejected by administrator audit');
         renderDonations();
         renderProjects();
         renderOverview();
@@ -4977,7 +4964,7 @@
       }
     }
 
-    function deleteDonationItem(id) {
+    async function deleteDonationItem(id) {
       try {
         const all = MansalaDB.getDonations(currentUser);
         const don = all.find(d => d.id === id);
@@ -4991,7 +4978,7 @@
         }
 
         if (confirm(confirmMsg)) {
-          MansalaDB.deleteDonation(currentUser, id);
+          await MansalaDB.deleteDonation(currentUser, id);
           renderDonations();
           renderProjects();
           renderOverview();

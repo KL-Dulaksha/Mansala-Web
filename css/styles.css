@@ -1872,62 +1872,6 @@ strong { font-weight: var(--fw-semibold); }
   margin-bottom: var(--sp-3);
 }
 
-/* ---------- Mentor Model Visual ---------- */
-.mentor-model {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-4);
-  width: 100%;
-  margin: var(--sp-4) 0;
-}
-
-.mentor-model__mentor {
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  background-color: var(--clr-primary);
-  color: var(--clr-text-inverse);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  text-align: center;
-  border: 1.5px solid var(--clr-accent);
-}
-
-.mentor-model__connector {
-  width: 2px;
-  height: 20px;
-  background-color: var(--clr-accent);
-  margin: 0 auto;
-}
-
-.mentor-model__students {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--sp-2);
-  width: 100%;
-}
-
-.mentor-model__student {
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background-color: var(--clr-white);
-  color: var(--clr-text);
-  border: 1px solid var(--clr-border);
-  border-top: 3px solid var(--clr-accent);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  text-align: center;
-}
-
 /* ---------- Quiz Interface Mockup ---------- */
 .quiz-interface {
   background-color: var(--clr-surface);
@@ -3151,14 +3095,6 @@ strong { font-weight: var(--fw-semibold); }
     flex-direction: column;
   }
 
-  .mentor-model {
-    flex-direction: column;
-  }
-
-  .mentor-model__connector::before {
-    content: '↓';
-  }
-
   .announcement {
     flex-direction: column;
     gap: var(--sp-2);
@@ -3626,115 +3562,6 @@ strong { font-weight: var(--fw-semibold); }
 }
 
 
-/* ---------- 1:5 Mentorship Tree Diagram ---------- */
-.mentor-tree-diagram {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: var(--sp-8) 0;
-}
-.mentor-hub-card {
-  background: linear-gradient(135deg, #11191B 0%, #1A2225 100%);
-  border: 1.5px solid var(--clr-accent);
-  border-radius: var(--radius-lg);
-  padding: var(--sp-6) var(--sp-8);
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25), 0 0 20px var(--clr-accent-glow);
-  position: relative;
-  z-index: 2;
-  max-width: 660px;
-  width: 100%;
-}
-.mentor-tree-connector {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 880px;
-}
-.mentor-tree-stem {
-  width: 2px;
-  height: 28px;
-  background: var(--clr-accent);
-}
-.mentor-tree-bar {
-  width: 82%;
-  height: 2px;
-  background: var(--clr-accent);
-  position: relative;
-}
-.mentor-tree-bar::before, .mentor-tree-bar::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 2px;
-  height: 24px;
-  background: var(--clr-accent);
-}
-.mentor-tree-bar::before { left: 0; }
-.mentor-tree-bar::after { right: 0; }
-
-.mentee-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--sp-3);
-  width: 100%;
-  max-width: 980px;
-  margin-top: 24px;
-}
-.mentee-card {
-  background: #FFFFFF;
-  border: 1px solid var(--clr-border);
-  border-top: 3px solid var(--clr-accent);
-  border-radius: var(--radius-md);
-  padding: var(--sp-4) var(--sp-3);
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--duration) var(--ease);
-}
-.mentee-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--clr-accent);
-  box-shadow: var(--shadow-md);
-}
-.mentee-avatar {
-  display: block;
-  min-width: 0;
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--clr-accent-ink);
-  font-family: var(--ff-mono);
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  margin: 0 auto var(--sp-3) auto;
-}
-.mentee-card strong {
-  display: block;
-  font-size: 0.88rem;
-  color: var(--clr-text);
-  margin-bottom: 2px;
-}
-.mentee-sub {
-  font-size: 0.72rem;
-  color: var(--clr-text-light);
-  display: block;
-  line-height: 1.3;
-}
-
-@media (max-width: 768px) {
-  .mentee-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .mentor-tree-bar {
-    display: none;
-  }
-}
-
-
 /* Card left accent for non-AI look */
 .card--accent-left {
   border-left: 3px solid var(--clr-accent);
@@ -4070,7 +3897,7 @@ strong { font-weight: var(--fw-semibold); }
   margin-bottom: var(--sp-4);
 }
 
-/* 3-Stage Mentorship Journey (replaces 6 symmetric cards) */
+/* 3-Stage Journey Layout (replaces 6 symmetric cards) */
 .journey-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -6616,28 +6443,6 @@ body {
     justify-content: center !important;
   }
 
-  /* Section 7 Mentorship Model */
-  .mentor-hub-card {
-    padding: 24px 16px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  .mentor-tree-bar {
-    display: none !important;
-  }
-
-  .mentee-cards-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-    width: 100% !important;
-    margin-top: 16px !important;
-  }
-
-  .mentee-card {
-    padding: 16px 12px !important;
-  }
-
   .section .text-center .btn {
     width: 100% !important;
     justify-content: center !important;
@@ -8653,7 +8458,6 @@ body {
 }
 
 /* Labels that sit on dark surfaces use the brighter orange */
-.mentor-hub-card .badge,
 .hero .badge,
 .curriculum-method-banner .badge,
 .section--dark .badge,

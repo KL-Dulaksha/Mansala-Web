@@ -1,7 +1,7 @@
 {
   "name": "mansala-education-platform",
   "version": "1.0.0",
-  "description": "Mansala (මංසල) - Free O/L & A/L Educational Support & Mentorship Platform prototype by Faculty of Science Students' Union, University of Ruhuna",
+  "description": "Mansala (මංසල) - Free O/L Science & Mathematics Educational Support & Community Outreach Platform prototype by Faculty of Science Students' Union, University of Ruhuna",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -12,7 +12,6 @@
     "e-learning",
     "lms",
     "university-of-ruhuna",
-    "mentorship",
     "quizzes",
     "sri-lanka",
     "prototype"

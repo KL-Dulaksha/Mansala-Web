@@ -1,165 +1,127 @@
-# Mansala (මංසල) - Open Educational Platform & LMS Prototype
+# Mansala (මංසල) — Open Educational Platform
 
 > **Faculty of Science Students' Union &bull; University of Ruhuna, Sri Lanka**  
-> Free Educational Support, Interactive Quizzes, Cohort Mentorship & Outreach Platform for G.C.E. O/L & A/L Students.
+> Free bilingual (English / Sinhala) G.C.E. O/L Science & Mathematics study materials, interactive practice quizzes, community outreach & relief projects, bank-slip donation verification, and staff CMS dashboards.
 
 ---
 
-## 📌 Executive Summary for the LMS Engineering Team
+## 🏗️ Serverless Architecture (\$0 Free Tier)
 
-This repository contains the complete, production-ready frontend prototype of the **Mansala Educational Platform**. The user-facing public portals, interactive study modules, and staff management dashboards are fully styled, verified, and integrated with a client-side mock database layer (`localStorage`).
+This platform runs completely without a dedicated university server or paid database:
 
-Your team's mission is to **transform this prototype into a full-scale Learning Management System (LMS)** by connecting the existing UI components and workflows to a real backend API, relational/document database, authentication service, and cloud asset storage.
+- **Static Frontend:** HTML, CSS, and vanilla JS hosted on **GitHub Pages** (via `.github/workflows/static.yml`) or **Cloudflare Pages**, ready to point to a custom `.ruh.ac.lk` domain via CNAME.
+- **Backend & Database:** **Supabase Free Tier** (project: `mansala-web`, ref: `nspswifehjncpeuxpgig`, region: `ap-south-1` Mumbai).
+- **Frontend Config:** [`js/supabase-config.js`](js/supabase-config.js) contains only the public project URL and `sb_publishable_...` key. **Never** commit a `service_role` or secret key to this repository.
+- **Data Access Layer:** [`js/dashboard-db.js`](js/dashboard-db.js) wraps Supabase Auth, Postgres, Storage, and Edge Functions while exposing `MansalaAuth`, `MansalaDB`, and `MansalaFiles`.
+
+### Postgres Tables & Row Level Security (RLS)
+
+All 8 tables in `public` have RLS enabled with explicit least-privilege `GRANT`s and `private.is_admin()` / `private.is_active_staff()` helpers (`SECURITY DEFINER`, `search_path = ''`):
+
+| Table | Purpose | Public (`anon`) Access | Staff (`authenticated`) Access |
+| :--- | :--- | :--- | :--- |
+| `profiles` | Staff metadata (`admin` / `coordinator`) linked to `auth.users` | None | Own profile or Admin full control |
+| `learning_resources` | O/L Science & Maths papers, notes, marking schemes | `SELECT` published only | Own CRUD; Admin full control |
+| `quizzes` | Interactive MCQ assessments & worked explanations | `SELECT` published only | Own CRUD; Admin full control |
+| `projects` | Upcoming fundraising drives & completed outreach showcases | `SELECT` all | Admin full control |
+| `donations` | Bank-transfer slip records (`amount >= 0` while pending, `> 0` once approved) | `INSERT` pending only | Admin `SELECT` / `UPDATE` / `DELETE` |
+| `enquiries` | Public Help Desk submissions | `INSERT` pending only | Assigned coordinator / Admin |
+| `system_settings` | Programme email & publishing preferences (singleton `id = 1`) | None | Active staff `SELECT`; Admin write |
+| `activity_logs` | Audit trail for CMS actions | None | Active staff `INSERT` / own `SELECT`; Admin full read/delete |
+
+**Atomic Donation Trigger:** `private.sync_project_raised_amount()` (`AFTER UPDATE OR DELETE ON public.donations`) automatically keeps `public.projects.raised_amount` accurate whenever an admin approves, revokes, edits, or deletes a donation.
+
+### Supabase Storage Buckets
+
+| Bucket | Visibility | Size Limit | Allowed Types | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| `study-materials` | Public | 10 MB | PDF, DOC, DOCX | Study Hub documents (use the optional **External Link (Google Drive / URL)** field for large past papers to preserve free-tier quota) |
+| `project-media` | Public | 5 MB | JPEG, PNG, WebP | Outreach cover & gallery images (auto-compressed client-side via `<canvas>`) |
+| `donation-slips` | **Private** | 5 MB | JPEG, PNG, WebP, PDF | Public upload-only; Admins view via 10-minute signed URLs (`createSignedUrl`) |
+
+### Edge Functions
+
+- **`manage-coordinators`**: Verifies the caller's live JWT and active `admin` profile before calling Supabase Auth Admin APIs for `create`, `update` (including password reset and `Suspended`/`Active` ban toggling), and `delete`. Rolls back the Auth user if profile creation fails.
+- **`bootstrap-staff`**: Used once during initial setup to create the 4 staff accounts, then replaced with a permanent `410 Gone` stub.
 
 ---
 
-## 🚀 Quick Start Guide
+## 🔑 Initial Staff Accounts (Change Passwords Immediately)
 
-### Prerequisites
-- [Node.js](https://nodejs.org) (v14.0 or higher recommended) **OR** [Python 3](https://python.org)
+Sign in at [`login.html`](login.html) using either the bare username alias or full email:
 
-### Option 1: Standard Node.js / npm (Recommended for all platforms)
+| Role | Alias / Email | Initial Temporary Password | Notes |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin` / `admin@mansala.ruh.ac.lk` | `MansalaAdmin@2026!` | Full system, donations, projects, settings & coordinator management |
+| **Science Coordinator** | `coordinator1` (or `cordinator1`) / `coordinator1@mansala.ruh.ac.lk` | `MansalaCoord1@2026!` | Science resources & quizzes |
+| **Maths Coordinator** | `coordinator2` (or `cordinator2`) / `coordinator2@mansala.ruh.ac.lk` | `MansalaCoord2@2026!` | Mathematics resources & quizzes |
+| **Revision Coordinator** | `coordinator3` (or `cordinator3`) / `coordinator3@mansala.ruh.ac.lk` | `MansalaCoord3@2026!` | Revision materials & quizzes |
+
+> [!WARNING]
+> **Security checklist after handover:**
+> 1. Rotate **all four** temporary passwords immediately via the Supabase Dashboard (**Authentication → Users**) or Admin Dashboard.
+> 2. Consider enabling **Leaked Password Protection** in Supabase Dashboard (**Authentication → Providers / Password Security**).
+> 3. **Free-tier auto-pause:** Supabase Free Tier pauses inactive projects after 7 days with no traffic. Data is retained up to 1 year and can be restored from the Supabase Dashboard.
+
+---
+
+## 🚀 Local Preview
+
 ```bash
-# 1. Clone or extract the repository
-cd "Mansala Web"
-
-# 2. Start the local server
 npm start
+# Opens http://localhost:8080 (or use start-local-preview.bat on Windows)
 ```
-The server will boot instantly on port `8080`.
 
-### Option 2: Windows Batch Script
-Simply double-click `start-local-preview.bat` in the root folder. It will release port 8080 if previously held, boot `server.js`, and automatically launch your default browser to `http://localhost:8080/login.html`.
+Or with Python:
 
-### Option 3: Python Fallback
 ```bash
 python -m http.server 8080
 ```
 
 ---
 
-## 🔑 Default Staff Credentials
+## 🌐 Deployment & `.ruh.ac.lk` Custom Domain
 
-Staff authentication is handled on the login portal at [`login.html`](http://localhost:8080/login.html):
+### Option 1: GitHub Pages (Pre-configured)
+1. Push this repository to GitHub (the included `.github/workflows/static.yml` deploys the static site automatically).
+2. In GitHub **Settings → Pages**, set source to **GitHub Actions**.
+3. Once your university IT team assigns a subdomain (e.g., `mansala.ruh.ac.lk`):
+   - Ask IT to add a DNS `CNAME` record pointing to `<github-username>.github.io`.
+   - Enter the custom domain in **Settings → Pages → Custom domain** and enable **Enforce HTTPS**.
 
-| Role | Username / Email | Password | Access Level & Permissions |
-| :--- | :--- | :--- | :--- |
-| **Lead Administrator** | `admin` | `admin` | Full system control: user/coordinator management, content moderation, quiz editor, enquiry inbox, charity projects, and platform analytics. |
-| **Science Coordinator** | `cordinator1` | `cordinator1` | Academic Coordinator: upload & manage Science resources, question bank moderation, subject student queries. |
-| **Maths Coordinator** | `cordinator2` | `cordinator2` | Mathematics Coordinator: upload & manage Maths resources, question bank moderation, subject student queries. |
-
-> **Note for LMS Engineers:** Authentication is currently managed via `MansalaAuth` inside `js/dashboard-db.js` using browser `localStorage` and `sessionStorage`. For the LMS, replace this with secure backend sessions or JWTs with bcrypt/argon2 hashed passwords.
+### Option 2: Cloudflare Pages
+1. Connect the GitHub repo in Cloudflare Pages with no build command and output directory `.`.
+2. Add your `.ruh.ac.lk` subdomain under **Custom domains** and point the university `CNAME` record to the `*.pages.dev` target.
 
 ---
 
-## 🌐 Application Architecture & Pages
+## 📁 Project Structure
 
-```
-Mansala Web/
-├── assets/
-│   └── images/                     # Official logos (dark, light, transparent PNGs)
-├── css/
-│   └── styles.css                  # Unified responsive design system (~9,174 lines)
+```text
+Mansala-Web/
+├── assets/images/               # Official logos & sample assets
+├── css/styles.css               # Unified responsive EN/SI design system
 ├── js/
-│   ├── dashboard-db.js             # Mock DB, seed data & auth layer (localStorage)
-│   ├── lang.js                     # Dynamic English <-> Sinhala translation engine
-│   └── lucide.js                   # Offline standalone Lucide icon library
-├── about.html                      # Mansala initiative background, advisory board & mission
-├── admin-dashboard.html            # Complete back-office CMS & administration portal
-├── contact.html                    # Help desk, coordinator directory & bilingual FAQs
-├── coordinator-dashboard.html      # Academic staff workspace for uploading & managing content
-├── index.html                      # Public landing page & platform showcase
-├── login.html                      # Staff authentication entry point
-├── mentorship.html                 # 1:5 cohort mentorship details & intake application
-├── projects.html                   # Community outreach, laboratory donations & relief tracking
-├── quizzes.html                    # Interactive timed quiz engine with review mode & solutions
-├── resources.html                  # Study hub with subject, grade & type filters
-├── package.json                    # Node.js project manifest & scripts
-├── README.md                       # Comprehensive technical handover documentation
-├── server.js                       # Lightweight zero-dependency Node.js HTTP server
-└── start-local-preview.bat         # 1-click Windows startup script
+│   ├── supabase-config.js       # Public Supabase URL + publishable key
+│   ├── dashboard-db.js          # Live Supabase Auth, Postgres & Storage layer
+│   ├── lang.js                  # English <-> Sinhala translation engine
+│   └── lucide.js                # Offline Lucide icons fallback
+├── about.html                   # Initiative overview & volunteer structure
+├── admin-dashboard.html         # Full Admin CMS, donations & coordinator portal
+├── contact.html                 # Public Help Desk & bilingual FAQs
+├── coordinator-dashboard.html   # Coordinator resources & quizzes workspace
+├── index.html                   # Public landing page
+├── login.html                   # Staff authentication portal
+├── projects.html                # Upcoming drives, slip upload & completed showcase
+├── quizzes.html                 # Interactive O/L quiz engine
+├── resources.html               # Filterable O/L Science & Maths Study Hub
+├── package.json                 # Local preview scripts
+├── server.js                    # Zero-dependency Node preview server
+└── start-local-preview.bat      # 1-click Windows local server launcher
 ```
 
 ---
 
-## 💡 Core Features & Technical Implementation
+## 🤝 Credits
 
-### 1. Interactive Timed Quiz Engine (`quizzes.html`)
-- **Subject Categorization**: Science, Mathematics, History, Sinhala, English, and Commerce.
-- **Timer & Progress Bar**: Real-time countdown timer with automated submission on timeout.
-- **Instant Result & Scoring**: Detailed score breakdown, accuracy percentage, and grade status.
-- **Step-by-Step Worked Solutions**: Comprehensive review screen showing correct answers, user choices (with distinct badges), and pedagogical explanations for every option.
-- **Bilingual Question Rendering**: Supports full Sinhala and English question stems and answer keys.
-
-### 2. Comprehensive Resource Study Hub (`resources.html`)
-- Over 25+ curated past papers, model answers, revision packs, and syllabi.
-- Client-side multi-parameter filtering: Subject, Grade (O/L Grade 10 & 11, A/L), and Resource Type (Past Paper, Revision Note, Model Paper, Syllabus).
-- Real-time text search with debounce across resource titles and tags.
-
-### 3. Student Mentorship Application (`mentorship.html`)
-- Explains the 1:5 undergraduate-to-school-student mentorship cohort model.
-- Interactive dual-path application form (apply as a Volunteer Mentor or Mentee Student) with field validation, district dropdowns, and submission feedback.
-
-### 4. Bilingual Translation System (`js/lang.js`)
-- Instant toggle between English (`en`) and Sinhala (`si`).
-- State is preserved across page navigations in `localStorage.getItem('mansala_lang')`.
-- All UI strings, buttons, descriptions, placeholders, and form labels contain `data-lang-key` or `data-en` / `data-si` attributes.
-
-### 5. Staff CMS & Role-Based Access Control (`admin-dashboard.html` & `coordinator-dashboard.html`)
-- Protected route guards redirecting unauthorized visitors to `login.html?auth=required`.
-- CRUD operations for learning resources, practice quizzes, and charity projects.
-- Inbound enquiry triage system (mark as New, In Progress, or Resolved).
-- Coordinator provisioning: Admins can create and delete coordinator accounts.
-
----
-
-## 🛠️ LMS Backend Migration Roadmap
-
-When connecting this frontend to your production backend (e.g., Node.js/Express, Python/FastAPI/Django, or PHP/Laravel), prioritize the following milestones:
-
-### Step 1: Replace Mock Data Layer with REST / GraphQL Endpoints
-Currently, `js/dashboard-db.js` exposes:
-- `MansalaDB.getResources()` / `saveResource()` / `deleteResource()`
-- `MansalaDB.getQuizzes()` / `saveQuiz()` / `deleteQuiz()`
-- `MansalaDB.getEnquiries()` / `saveEnquiry()` / `deleteEnquiry()`
-- `MansalaDB.getProjects()` / `saveProject()`
-- `MansalaDB.getUsers()` / `saveUser()` / `deleteUser()`
-
-👉 **Action**: Replace these internal calls with asynchronous `fetch('/api/v1/...')` API requests to your database models.
-
-### Step 2: Database Schema Design
-Recommended relational tables / collections:
-- `users`: `id`, `username`, `email`, `password_hash`, `role` (`'admin' | 'coordinator' | 'student' | 'mentor'`), `name`, `created_at`
-- `learning_materials`: `id`, `title_en`, `title_si`, `subject`, `grade`, `type`, `file_url`, `file_size_kb`, `downloads_count`, `uploader_id`, `status`
-- `quizzes`: `id`, `title_en`, `title_si`, `subject`, `grade`, `time_limit_mins`, `total_marks`, `created_by`
-- `quiz_questions`: `id`, `quiz_id`, `question_en`, `question_si`, `options_json`, `correct_index`, `explanation_en`, `explanation_si`
-- `quiz_submissions`: `id`, `student_id`, `quiz_id`, `score`, `total_questions`, `answers_json`, `time_spent_secs`, `submitted_at`
-- `mentorship_registrations`: `id`, `applicant_type`, `full_name`, `email`, `phone`, `school_or_faculty`, `district`, `status`
-- `enquiries`: `id`, `sender_name`, `sender_email`, `subject`, `category`, `message`, `status`, `assigned_to`
-- `outreach_projects`: `id`, `title`, `description`, `target_lkr`, `collected_lkr`, `status`, `photos_json`
-
-### Step 3: Implement Secure Authentication
-- Replace plaintext comparison with `bcrypt` or `argon2id` password hashing.
-- Issue secure, `HttpOnly`, `SameSite=Strict` session cookies or JSON Web Tokens (JWT).
-- Add server-side authorization middleware verifying user permissions before executing admin/coordinator mutations.
-
-### Step 4: Real File Storage (PDFs & Documents)
-- Hook the file upload modals in the dashboards to a cloud storage bucket (AWS S3, Google Cloud Storage, or MinIO).
-- Generate signed, expiring download URLs or stream files through an authenticated download proxy to track analytics.
-
----
-
-## 🎨 Styling & Design Guidelines
-- Primary Brand Colour: Amber / Deep Orange (`#F58220` / `--clr-accent`)
-- Deep Brand Navy: Slate Black (`#0F172A` / `--clr-dark`)
-- Background Warm Neutral: Cream Tint (`#FAF8F5` / `--clr-bg-alt`)
-- Card & Container Styles: Unified border radius (`--radius-lg: 16px`), subtle drop shadows (`0 4px 20px rgba(0,0,0,0.06)`).
-- Typography: System font stack with full Sinhala Unicode font fallback support (`Noto Sans Sinhala`, `Iskoola Pota`).
-
----
-
-## 🤝 Support & Handover Contact
-For questions regarding the initial prototype designs, logic, or educational content taxonomy:
-- **Faculty of Science Students' Union**, University of Ruhuna, Matara, Sri Lanka.
-- Web & Technical Initiative: Mansala Programme Coordination Team.
-"# Mansala-Web" 
+Faculty of Science Students' Union, University of Ruhuna, Matara, Sri Lanka.
