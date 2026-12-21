@@ -142,7 +142,7 @@
                   type="text"
                   id="quiz-search"
                   class="search-input-field"
-                  placeholder="Search quizzes by topic, subject, or grade..."
+                  placeholder="Search quizzes..."
                   aria-label="Search quizzes by topic, subject, or grade"
                   autocomplete="off"
                 >
@@ -1968,8 +1968,11 @@
           state.currentPage = 1;
         }
 
-        // Update Range Counter
+        // Update Range Counter & Search Placeholder
         const isSi = (window.MansalaLang && window.MansalaLang.getLanguage() === 'si');
+        if (quizSearchInput) {
+          quizSearchInput.placeholder = isSi ? 'ප්‍රශ්නාවලි සොයන්න...' : 'Search quizzes...';
+        }
         if (total === 0) {
           quizCountText.innerHTML = isSi ? 'ප්‍රශ්නාවලි <strong>0</strong> ක් පෙන්වයි' : 'Showing <strong>0</strong> quizzes';
         } else if (total === 1) {
