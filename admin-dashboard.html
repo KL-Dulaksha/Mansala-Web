@@ -1274,7 +1274,7 @@
             <div id="slip-donor-name" style="font-weight: 700;">-</div>
           </div>
           <div>
-            <span class="text-xs text-light">Contact:</span>
+            <span class="text-xs text-light">Receipt Contact (Email / WhatsApp):</span>
             <div id="slip-donor-contact" style="font-weight: 600;">-</div>
           </div>
           <div>
@@ -1282,7 +1282,7 @@
             <div id="slip-target-project" style="font-weight: 600; color: var(--clr-primary);">-</div>
           </div>
           <div>
-            <span class="text-xs text-light">Stated / Recorded Amount:</span>
+            <span class="text-xs text-light">Donor-Submitted / Recorded Amount:</span>
             <div id="slip-amount" style="font-weight: 800; font-size: 1.15rem; color: #16a34a;">-</div>
           </div>
           <div>
@@ -4775,11 +4775,16 @@
               '</div>' +
             '</td>' +
             '<td class="tabular-nums" style="white-space: nowrap;">' +
-              (Number(d.amount) > 0 ? (
+              (isApproved && Number(d.amount) > 0 ? (
                 '<span style="font-weight: 700; color: #059669; font-size: 13.5px;">Rs. ' + Number(d.amount).toLocaleString() + '</span>'
+              ) : (isPending && Number(d.amount) > 0 ? (
+                '<span style="font-weight: 700; color: #b45309; font-size: 13.5px;">Rs. ' + Number(d.amount).toLocaleString() + '</span>' +
+                '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:600;background:#fef3c7;color:#92400e;">Submitted</span>'
+              ) : (Number(d.amount) > 0 ? (
+                '<span style="font-weight: 600; color: #64748b; font-size: 13px;">Rs. ' + Number(d.amount).toLocaleString() + '</span>'
               ) : (
                 '<span style="color: #d97706; font-size: 12px; font-weight: 600; font-style: italic;">Awaiting Audit</span>'
-              )) +
+              )))) +
             '</td>' +
             '<td>' +
               '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">' +
@@ -4830,13 +4835,25 @@
       
       const amtEl = document.getElementById('slip-amount');
       const verifiedInput = document.getElementById('slip-verified-amount');
-      if (Number(don.amount) > 0) {
+      const isDonApproved = (don.status || '').toLowerCase() === 'approved';
+      const isDonPending = (don.status || '').toLowerCase() === 'pending';
+      if (isDonPending && Number(don.amount) > 0) {
+        amtEl.innerHTML = 'Rs. ' + Number(don.amount).toLocaleString() + ' <span style="font-size:0.75rem;font-weight:600;color:#92400e;background:#fef3c7;padding:2px 7px;border-radius:999px;margin-left:4px;white-space:nowrap;">Donor-entered — verify on slip</span>';
+        amtEl.style.color = '#b45309';
+        amtEl.style.fontStyle = 'normal';
+        if (verifiedInput) verifiedInput.value = don.amount;
+      } else if (isDonApproved && Number(don.amount) > 0) {
         amtEl.textContent = `Rs. ${Number(don.amount).toLocaleString()}`;
         amtEl.style.color = '#16a34a';
         amtEl.style.fontStyle = 'normal';
         if (verifiedInput) verifiedInput.value = don.amount;
+      } else if (Number(don.amount) > 0) {
+        amtEl.textContent = `Rs. ${Number(don.amount).toLocaleString()}`;
+        amtEl.style.color = '#64748b';
+        amtEl.style.fontStyle = 'normal';
+        if (verifiedInput) verifiedInput.value = don.amount;
       } else {
-        amtEl.innerHTML = '<span style="color: #f59e0b; font-style: italic;">Pending Verification</span>';
+        amtEl.innerHTML = '<span style="color: #f59e0b; font-style: italic;">Not entered by donor (Pending Audit)</span>';
         if (verifiedInput) {
           verifiedInput.value = '';
           setTimeout(() => verifiedInput.focus(), 150);

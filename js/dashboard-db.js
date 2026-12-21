@@ -99,6 +99,7 @@
     projectsUpcoming: [],
     projectsPast: [],
     donations: [],
+    verifiedContributions: [],
     enquiries: [],
     coordinators: [],
     activity: [],
@@ -260,6 +261,19 @@
       adminNotes: row.admin_notes || '',
       verifiedBy: row.verified_by || '',
       verifiedDate: row.verified_date || ''
+    };
+  }
+
+  function mapVerifiedContribution(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      donorName: row.donor_name || 'Anonymous Donor',
+      projectId: row.project_id || 'general',
+      projectName: row.project_name || 'General Outreach & Seminar Fund',
+      amount: Number(row.amount) || 0,
+      date: row.donation_date || todayISO(),
+      createdAt: row.verified_at || ''
     };
   }
 
@@ -699,6 +713,22 @@
     return CACHE.settings;
   }
 
+  async function refreshVerifiedContributions(limit) {
+    try {
+      const sb = getClient();
+      const { data, error } = await sb
+        .from('verified_contributions')
+        .select('id, donor_name, project_id, project_name, amount, donation_date, verified_at')
+        .order('verified_at', { ascending: false })
+        .limit(limit || 10);
+      if (error) throw error;
+      CACHE.verifiedContributions = (data || []).map(mapVerifiedContribution);
+    } catch (err) {
+      console.warn('[Mansala] Verified contributions refresh failed:', err && err.message ? err.message : err);
+    }
+    return CACHE.verifiedContributions;
+  }
+
   // ==================== DATABASE SERVICE ====================
   const MansalaDB = {
     isReady: false,
@@ -713,7 +743,8 @@
         await Promise.all([
           refreshResources(),
           refreshQuizzes(),
-          refreshProjects()
+          refreshProjects(),
+          refreshVerifiedContributions()
         ]);
         MansalaDB.isReady = true;
         window.dispatchEvent(new CustomEvent('mansala:dbready', { detail: { public: true } }));
@@ -733,7 +764,8 @@
         refreshProjects(),
         refreshEnquiries(),
         refreshActivity(),
-        refreshSettings()
+        refreshSettings(),
+        refreshVerifiedContributions()
       ];
       if (user && user.role === 'admin') {
         tasks.push(refreshDonations(), refreshCoordinators());
@@ -1480,6 +1512,11 @@
       return CACHE.donations.slice();
     },
 
+    getVerifiedContributions: function (limit) {
+      const n = Number(limit) > 0 ? Number(limit) : 10;
+      return CACHE.verifiedContributions.slice(0, n);
+    },
+
     getDonationSlipUrl: MansalaFiles.getDonationSlipUrl,
 
     submitDonation: async function (donationData) {
@@ -1502,8 +1539,8 @@
       const payload = {
         id: newId,
         donor_name: donationData.donorName || 'Anonymous Donor',
-        email: donationData.email || '',
-        phone: donationData.phone || donationData.contact || '',
+        email: String(donationData.email || '').trim(),
+        phone: String(donationData.phone || donationData.contact || '').trim(),
         project_id: donationData.projectId || 'general',
         project_name: donationData.projectName || 'General Outreach & Seminar Fund',
         amount: Math.max(0, Number(donationData.amount) || 0),
@@ -1558,8 +1595,8 @@
 
       if (error) throw new Error(error.message);
 
-      // Refresh both donations AND projects so atomic DB trigger raised_amount updates show immediately
-      await Promise.all([refreshDonations(), refreshProjects()]);
+      // Refresh donations, projects, and public verified contributions so triggers reflect immediately
+      await Promise.all([refreshDonations(), refreshProjects(), refreshVerifiedContributions()]);
       await MansalaDB.logActivity(
         currentUser,
         'donation_' + newStatus,
@@ -1578,8 +1615,8 @@
       if (target && target.slipPath) {
         await sb.storage.from(STORAGE_BUCKETS.DONATION_SLIPS).remove([target.slipPath]).catch(() => {});
       }
-      // Refresh both donations AND projects so atomic DB trigger deduction shows immediately
-      await Promise.all([refreshDonations(), refreshProjects()]);
+      // Refresh donations, projects, and public verified contributions so triggers reflect immediately
+      await Promise.all([refreshDonations(), refreshProjects(), refreshVerifiedContributions()]);
       await MansalaDB.logActivity(
         currentUser,
         'donation_delete',
