@@ -10473,12 +10473,15 @@ body {
 
 .hero-deco-arc {
   position: absolute;
-  top: -44px;
-  right: -64px;
-  width: 290px;
-  height: 164px;
+  top: 0;
+  left: 0;
+  width: 134.04%;            /* 760 / 567 so 567 viewBox units = photo width */
+  height: auto;
+  aspect-ratio: 760 / 400;
+  transform: translateY(-20%); /* shifts viewBox y=-80 to sit above photo top */
   pointer-events: none;
   z-index: 0;
+  overflow: visible;
 }
 
 .hero-deco-swirl {

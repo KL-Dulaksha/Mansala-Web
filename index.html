@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4.8">
+  <link rel="stylesheet" href="css/styles.css?v=4.9">
 </head>
 <body>
 
@@ -135,8 +135,14 @@
 
     <div class="hero-visual">
       <!-- Anchored decorative brand curves tucked behind photo & stats card -->
-      <svg class="hero-deco-arc" viewBox="0 0 300 170" fill="none" aria-hidden="true">
-        <path d="M18 118C68 18 206 10 288 124" stroke="#A6671D" stroke-width="11" stroke-linecap="round" opacity="0.72"/>
+      <svg class="hero-deco-arc" viewBox="0 -80 760 400" fill="none" aria-hidden="true" preserveAspectRatio="xMinYMin meet">
+        <defs>
+          <linearGradient id="heroArcFade" gradientUnits="userSpaceOnUse" x1="636" y1="0" x2="716" y2="0">
+            <stop offset="0" stop-color="#7A511C" stop-opacity="1"/>
+            <stop offset="1" stop-color="#7A511C" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M230 146 A257 257 0 0 1 700 60" stroke="url(#heroArcFade)" stroke-width="12" stroke-linecap="round"/>
       </svg>
       <svg class="hero-deco-swirl" viewBox="0 0 180 180" fill="none" aria-hidden="true">
         <path d="M30 166C14 138 14 96 34 66C56 34 98 22 132 42C160 58 170 96 152 126C136 152 102 158 78 140C58 125 54 98 70 80C84 64 108 66 118 82" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" opacity="0.11"/>
