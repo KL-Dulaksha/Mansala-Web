@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Open+Sans:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 /* ========================================================
    මංසල – MANASALA
@@ -72,8 +72,8 @@
   --clr-maths-border:  #D5DBE3;
 
   /* Typography */
-  --ff-body:    'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --ff-heading: 'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ff-body:    'Open Sans', 'Noto Sans Sinhala', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ff-heading: 'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --ff-mono:    'Cascadia Code', 'Consolas', 'Courier New', monospace;
 
   --fs-xs:   0.75rem;    /* 12px */
@@ -10738,5 +10738,211 @@ body {
 
   .hero-stats-card .hero-stat-lbl {
     font-size: 0.74rem;
+  }
+}
+
+/* ==========================================================================
+   SITE-WIDE EDITORIAL IDENTITY UNIFICATION (V5.0)
+   Cohesive headings, matte charcoal inner banners, warm rounded cards,
+   pill pre-footer CTAs, and seamless dark footer across all pages.
+   ========================================================================== */
+
+h1, h2, h3 {
+  font-family: var(--ff-heading);
+  letter-spacing: -0.018em;
+}
+
+:lang(si) h1, :lang(si) h2, :lang(si) h3,
+.lang-si h1, .lang-si h2, .lang-si h3 {
+  letter-spacing: 0;
+}
+
+/* Remove repetitive vertical orange left-bar from section headers */
+.section__header {
+  border-left: none;
+  padding-left: 0;
+  margin-bottom: var(--sp-8);
+}
+
+.section__header h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--clr-primary);
+  margin-bottom: 8px;
+}
+
+/* Active Study Hub dropdown trigger matches active nav links */
+.nav-dropdown-trigger.active {
+  color: #111827;
+  font-weight: 600;
+}
+
+.nav-dropdown-trigger.active::after {
+  background-color: #F7941D;
+}
+
+/* Matte Charcoal Inner Page Headers (matches Home Hero, no dot-grid) */
+.page-header {
+  background-color: #11181B;
+  background-image: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 52px 0 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header .container {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header::after {
+  content: '';
+  position: absolute;
+  top: -54px;
+  right: -36px;
+  width: 340px;
+  height: 210px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 210' fill='none'%3E%3Cpath d='M16 140C78 24 226 12 324 148' stroke='%237A511C' stroke-width='11' stroke-linecap='round' opacity='0.58'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-header h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.18;
+  color: #FFFFFF;
+}
+
+.page-header .breadcrumb {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.page-header .breadcrumb span:last-child {
+  color: #F7941D;
+  font-weight: 600;
+}
+
+/* Unified Warm Tactile Public Cards */
+.card,
+.resource-card,
+.quiz-card,
+.doc-card,
+.highlight-card--photo,
+.transparency-step,
+.faq-item {
+  border-radius: 16px;
+  border-color: #E6DFD3;
+  box-shadow: 0 2px 10px rgba(17, 25, 27, 0.04);
+}
+
+.transparency-step {
+  background: var(--clr-surface);
+  border: 1px solid #E6DFD3;
+  padding: 24px;
+}
+
+.transparency-step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFF3E0;
+  color: #B45309;
+  font-family: var(--ff-heading);
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+
+.faq-item {
+  background: var(--clr-surface);
+  border: 1px solid #E6DFD3;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-item:hover {
+  border-color: #D4C8B8;
+  box-shadow: 0 4px 14px rgba(17, 25, 27, 0.06);
+}
+
+/* Unified Pill Pre-Footer CTA Band */
+.section--primary.section--cta-compact {
+  background: #11181B !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 60px 0;
+}
+
+.cta-btn {
+  border-radius: 9999px;
+  padding: 13px 28px;
+  font-family: var(--ff-heading);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.cta-btn--primary {
+  background-color: #F7941D;
+  border-color: #F7941D;
+  color: #111827;
+  box-shadow: none;
+}
+
+.cta-btn--primary:hover {
+  background-color: #EA830E;
+  border-color: #EA830E;
+  color: #111827;
+  box-shadow: 0 8px 22px rgba(247, 148, 29, 0.3);
+}
+
+.cta-btn--secondary {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  color: #FFFFFF;
+}
+
+.cta-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  box-shadow: none;
+}
+
+/* Seamless Deep Dark Footer & Standalone Calligraphic Logo */
+.site-footer {
+  background-color: #0C1214;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.site-logo--footer-mark {
+  gap: 0 !important;
+  margin-bottom: var(--sp-3) !important;
+}
+
+.site-logo--footer-mark .site-logo-img {
+  height: 64px !important;
+  width: auto !important;
+  max-width: 140px !important;
+  margin-left: -8px !important;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .page-header::after {
+    display: none;
+  }
+
+  .page-header {
+    padding: 40px 0 36px;
   }
 }

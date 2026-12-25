@@ -4,10 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — මංසල Mansala</title>
+  <meta name="description" content="Learn about මංසල – Mansala, a student-led O/L education and community relief movement by the Faculty of Science Students' Union, University of Ruhuna.">
+  <meta name="theme-color" content="#11181B">
+  <meta property="og:site_name" content="මංසල – Mansala">
+  <meta property="og:title" content="About — මංසල Mansala">
+  <meta property="og:description" content="Student-led O/L seminars, free study resources, and emergency relief organised by the Faculty of Science Students' Union, University of Ruhuna.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://kl-dulaksha.github.io/Mansala-Web/assets/images/logo-dark.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4.5">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Open+Sans:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=5.0">
 </head>
 <body>
 
@@ -16,9 +24,8 @@
      ═══════════════════════════════════════════════ -->
 <header class="site-header">
   <div class="container">
-    <a href="index.html" class="site-logo" title="මංසල | University of Ruhuna">
+    <a href="index.html" class="site-logo site-logo--mark-only" title="මංසල | University of Ruhuna" aria-label="මංසල — Home">
       <img src="assets/images/logo-light.png" alt="මංසල Logo" class="site-logo-img">
-      <span class="logo-title logo-nav">මංසල</span>
     </a>
 
     <!-- Desktop Navigation -->
@@ -58,19 +65,18 @@
       <a href="contact.html" class="" data-en="Help Desk" data-si="උපකාරක කවුළුව">Help Desk</a>
     </nav>
     
-    <!-- Header Right Actions: Support a Cause CTA & Language Switcher -->
+    <!-- Header Right Actions: Language Switcher & Support a Cause CTA -->
     <div class="header-actions">
-      <a href="projects.html#upcoming-seminars" class="btn btn--primary btn--sm nav-donate-btn" title="Support a Cause" aria-label="Support a Cause">
-        <svg class="lucide lucide-heart-handshake" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9"/><path d="m14 15 2 2"/><path d="m17 12 2 2"/></svg>
-        <span data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</span>
-      </a>
-
       <!-- Bilingual Language Toggle Button -->
       <button class="lang-toggle-btn" id="langToggleBtn" type="button" aria-label="Switch Language (English / Sinhala)" title="Switch Language">
         <span class="lang-opt active" data-lang-code="en">EN</span>
         <span class="lang-divider">|</span>
         <span class="lang-opt" data-lang-code="si">සිං</span>
       </button>
+
+      <a href="projects.html#upcoming-seminars" class="btn btn--primary btn--sm nav-donate-btn" title="Support a Cause" aria-label="Support a Cause">
+        <span data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</span>
+      </a>
 
       <!-- Mobile Navigation Hamburger Drawer -->
       <details class="nav-mobile">
@@ -332,19 +338,15 @@
   </section>
 
   <!-- 5. Compact Final CTA -->
-  <section class="section section--primary section--cta-compact" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; text-align: center;">
-    <div class="container" style="max-width: 720px; margin: 0 auto;">
+  <section class="section section--primary section--cta-compact">
+    <div class="container text-center" style="max-width: 720px; margin: 0 auto;">
       <h2 style="color: #FFFFFF; margin-bottom: 12px; font-size: 1.85rem;" data-en="Ready to get involved?" data-si="මංසල හා අත්වැල් බැඳගන්න">Ready to get involved?</h2>
       <p style="color: #cbd5e1; font-size: 1rem; margin-bottom: 26px; line-height: 1.6;" data-en="Support an active relief or school-aid cause, or jump straight into our free O/L Science and Mathematics Study Hub." data-si="ක්‍රියාකාරී සහන හෝ පාසල් ආධාර ව්‍යාපෘතියකට දායක වන්න, නැතහොත් නොමිලේ අධ්‍යාපන පියසට පිවිසෙන්න.">
         Support an active relief or school-aid cause, or jump straight into our free O/L Science and Mathematics Study Hub.
       </p>
-      <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-        <a href="projects.html" class="btn btn--primary">
-          <span data-en="Support a Cause &rarr;" data-si="ආධාර කරන්න &rarr;">Support a Cause &rarr;</span>
-        </a>
-        <a href="resources.html" class="btn btn--outline" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.4);">
-          <span data-en="Open Free Study Hub" data-si="නොමිලේ අධ්‍යාපන පියස">Open Free Study Hub</span>
-        </a>
+      <div class="cta-banner-buttons">
+        <a href="projects.html" class="cta-btn cta-btn--primary" data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</a>
+        <a href="resources.html" class="cta-btn cta-btn--secondary" data-en="Open Free Study Hub" data-si="නොමිලේ අධ්‍යාපන පියස">Open Free Study Hub</a>
       </div>
     </div>
   </section>
@@ -357,9 +359,8 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="index.html" class="site-logo" title="මංසල | University of Ruhuna">
+        <a href="index.html" class="site-logo site-logo--footer-mark" title="මංසල | University of Ruhuna" aria-label="මංසල — Home">
           <img src="assets/images/logo-transparent.png" alt="මංසල Logo" class="site-logo-img">
-          <span class="logo-title">මංසල</span>
         </a>
         <p data-en="An educational programme organised by the Students' Union of the Faculty of Science of the University of Ruhuna, supporting O/L students in Science and Mathematics." data-si="සා/පෙළ සිසුන්ට විද්‍යාව සහ ගණිතය විෂයයන් සඳහා සහයෝගය දක්වමින් රුහුණ විශ්වවිද්‍යාලයේ විද්‍යා පීඨ ශිෂ්‍ය සංගමය විසින් සංවිධානය කරනු ලබන අධ්‍යාපනික වැඩසටහනකි.">An educational programme organised by the Students' Union of the Faculty of Science of the University of Ruhuna, supporting O/L students in Science and Mathematics.</p>
       </div>
