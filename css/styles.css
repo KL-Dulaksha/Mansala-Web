@@ -10361,3 +10361,364 @@ body {
     font-size: 0.7rem;
   }
 }
+
+/* ==========================================================================
+   HOME PAGE EDITORIAL HERO & CLEAN WHITE NAVBAR REDESIGN
+   Matches the approved mockup: matte charcoal hero, sculpted seminar photo,
+   pure-white floating stats card, standalone logo mark & pill CTAs.
+   ========================================================================== */
+
+/* Clean White Header Refinements */
+.site-header {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.site-logo--mark-only {
+  gap: 0;
+}
+
+.site-logo--mark-only .site-logo-img {
+  height: 76px;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: contain;
+  margin-left: -10px;
+}
+
+.nav-desktop a {
+  color: #1F2937;
+  font-weight: 500;
+}
+
+.nav-desktop a:hover {
+  color: #111827;
+}
+
+.nav-desktop a.active {
+  color: #111827;
+  font-weight: 600;
+}
+
+.nav-desktop a.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  background-color: #F7941D;
+  border-radius: 2px;
+}
+
+.header-actions .lang-toggle-btn {
+  border: 1px solid #D1D5DB;
+  background-color: #FFFFFF;
+  color: #111827;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.header-actions .lang-toggle-btn:hover {
+  border-color: #111827;
+  background-color: #F9FAFB;
+  color: #111827;
+}
+
+.header-actions .lang-toggle-btn .lang-opt.active {
+  color: #111827;
+  font-weight: 700;
+}
+
+.header-actions .lang-toggle-btn .lang-divider {
+  color: #9CA3AF;
+  margin: 0 2px;
+}
+
+.header-actions .nav-donate-btn {
+  background-color: #F7941D !important;
+  color: #111827 !important;
+  border: 1px solid #F7941D !important;
+  border-radius: 9999px !important;
+  padding: 10px 22px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  box-shadow: none;
+}
+
+.header-actions .nav-donate-btn:hover {
+  background-color: #EA830E !important;
+  border-color: #EA830E !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 12px rgba(247, 148, 29, 0.3);
+}
+
+/* Sculpted Matte Charcoal Hero */
+.hero.hero--editorial {
+  background-color: #11181B;
+  background-image: none;
+  border-bottom: none;
+  padding: 64px 0 72px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero.hero--editorial::before,
+.hero.hero--editorial::after {
+  display: none;
+}
+
+.hero-deco-arc {
+  position: absolute;
+  top: -18px;
+  right: -28px;
+  width: 260px;
+  height: 260px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-deco-swirl {
+  position: absolute;
+  bottom: -48px;
+  left: 48%;
+  width: 250px;
+  height: 250px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero.hero--editorial .container.hero__grid {
+  display: grid;
+  grid-template-columns: 1.24fr 0.82fr;
+  gap: 44px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero.hero--editorial .hero__content {
+  max-width: 660px;
+}
+
+.hero-eyebrow {
+  display: block;
+  color: #F7941D;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 18px;
+}
+
+.hero.hero--editorial h1 {
+  font-size: clamp(2.05rem, 3.1vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+}
+
+.hero.hero--editorial .hero-desc {
+  font-size: 1.03rem;
+  line-height: 1.65;
+  color: #CBD5E1;
+  max-width: 490px;
+  margin-bottom: 32px;
+}
+
+.hero.hero--editorial .hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.btn-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F7941D;
+  color: #111827;
+  border: 1.5px solid #F7941D;
+  border-radius: 9999px;
+  padding: 13px 30px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-hero-primary:hover {
+  background-color: #EA830E;
+  border-color: #EA830E;
+  color: #111827;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(247, 148, 29, 0.3);
+}
+
+.btn-hero-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 9999px;
+  padding: 13px 30px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-hero-outline:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.hero.hero--editorial .hero-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+  color: #E2E8F0;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.hero.hero--editorial .hero-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-check-mark {
+  color: #E2E8F0;
+  font-weight: 700;
+}
+
+/* Right Column: Sculpted Seminar Photo + Floating White Stats Card */
+.hero.hero--editorial .hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-sculpted-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 112px 20px 20px 20px;
+  overflow: hidden;
+  background-color: #2A3639;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+
+.hero-sculpted-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.hero-stats-card {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px 24px;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.hero-stats-card .hero-stat-num {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.hero-stats-card .hero-stat-lbl {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #475569;
+  margin-top: 4px;
+}
+
+@media (max-width: 960px) {
+  .hero.hero--editorial {
+    padding: 44px 0 56px;
+  }
+
+  .hero.hero--editorial .container.hero__grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .hero.hero--editorial .hero__content {
+    max-width: 100%;
+  }
+
+  .hero-deco-swirl {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-logo--mark-only .site-logo-img {
+    height: 58px;
+    margin-left: -6px;
+  }
+
+  .header-actions .lang-toggle-btn {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .hero.hero--editorial h1 {
+    font-size: 1.95rem;
+  }
+
+  .btn-hero-primary,
+  .btn-hero-outline {
+    width: 100%;
+    padding: 12px 22px;
+  }
+
+  .hero-sculpted-photo {
+    border-radius: 72px 18px 18px 18px;
+  }
+
+  .hero-stats-card {
+    padding: 16px 12px;
+    gap: 8px;
+  }
+
+  .hero-stats-card .hero-stat-num {
+    font-size: 1.28rem;
+  }
+
+  .hero-stats-card .hero-stat-lbl {
+    font-size: 0.74rem;
+  }
+}

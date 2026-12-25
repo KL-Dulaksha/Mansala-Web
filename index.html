@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4.5">
+  <link rel="stylesheet" href="css/styles.css?v=4.7">
 </head>
 <body>
 
@@ -16,9 +16,8 @@
      ═══════════════════════════════════════════════ -->
 <header class="site-header">
   <div class="container">
-    <a href="index.html" class="site-logo" title="මංසල | University of Ruhuna">
+    <a href="index.html" class="site-logo site-logo--mark-only" title="මංසල | University of Ruhuna" aria-label="මංසල — Home">
       <img src="assets/images/logo-light.png" alt="මංසල Logo" class="site-logo-img">
-      <span class="logo-title logo-nav">මංසල</span>
     </a>
 
     <!-- Desktop Navigation -->
@@ -58,19 +57,18 @@
       <a href="contact.html" class="" data-en="Help Desk" data-si="උපකාරක කවුළුව">Help Desk</a>
     </nav>
     
-    <!-- Header Right Actions: Support a Cause CTA & Language Switcher -->
+    <!-- Header Right Actions: Language Switcher & Support a Cause CTA -->
     <div class="header-actions">
-      <a href="projects.html#upcoming-seminars" class="btn btn--primary btn--sm nav-donate-btn" title="Support a Cause" aria-label="Support a Cause">
-        <svg class="lucide lucide-heart-handshake" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9"/><path d="m14 15 2 2"/><path d="m17 12 2 2"/></svg>
-        <span data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</span>
-      </a>
-
       <!-- Bilingual Language Toggle Button -->
       <button class="lang-toggle-btn" id="langToggleBtn" type="button" aria-label="Switch Language (English / Sinhala)" title="Switch Language">
         <span class="lang-opt active" data-lang-code="en">EN</span>
         <span class="lang-divider">|</span>
         <span class="lang-opt" data-lang-code="si">සිං</span>
       </button>
+
+      <a href="projects.html#upcoming-seminars" class="btn btn--primary btn--sm nav-donate-btn" title="Support a Cause" aria-label="Support a Cause">
+        <span data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</span>
+      </a>
 
       <!-- Mobile Navigation Hamburger Drawer -->
       <details class="nav-mobile">
@@ -112,50 +110,43 @@
 <!-- ═══════════════════════════════════════════════
      1. HERO SECTION — REAL OUTREACH COLLAGE & STATS
      ═══════════════════════════════════════════════ -->
-<section class="hero">
+<section class="hero hero--editorial">
+  <!-- Subtle decorative brand curves matching the editorial redesign -->
+  <svg class="hero-deco-arc" viewBox="0 0 280 280" fill="none" aria-hidden="true">
+    <path d="M20 20C140 20 250 110 265 245" stroke="#B46D1B" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
+  </svg>
+  <svg class="hero-deco-swirl" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+    <path d="M120 210C65 210 25 168 25 115C25 65 65 28 112 28C152 28 182 58 182 96C182 128 158 152 128 152C104 152 86 134 86 112C86 95 99 82 115 82C127 82 136 91 136 102" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity="0.06"/>
+  </svg>
+
   <div class="container hero__grid">
     <div class="hero__content">
-      <span class="hero-badge-pill" data-en="Students' Union &bull; Faculty of Science, University of Ruhuna" data-si="විද්‍යා පීඨ ශිෂ්‍ය සංගමය &bull; රුහුණ විශ්වවිද්‍යාලය"><span class="pill-dot"></span> Students' Union &bull; Faculty of Science, University of Ruhuna</span>
+      <span class="hero-eyebrow" data-en="Students' Union &bull; Faculty of Science, University of Ruhuna" data-si="විද්‍යා පීඨ ශිෂ්‍ය සංගමය &bull; රුහුණ විශ්වවිද්‍යාලය">Students' Union &bull; Faculty of Science, University of Ruhuna</span>
       <h1 data-en="Students Helping Students — In Classrooms &amp; Communities" data-si="පන්තිකාමරයේදීත් ප්‍රජාව තුළත් සිසුන් වෙනුවෙන් සරසවි සිසුන්">Students Helping Students — In Classrooms &amp; Communities</h1>
       <p class="hero-desc" data-en="Direct student-led O/L seminars, emergency flood relief, rural school aid, and free Science &amp; Mathematics study materials for students across Sri Lanka." data-si="ශ්‍රී ලංකාව පුරා සිසුන් සඳහා සෘජු ශිෂ්‍ය සම්මන්ත්‍රණ, හදිසි ගංවතුර සහන, ග්‍රාමීය පාසල් ආධාර සහ නොමිලේ විද්‍යාව හා ගණිතය ඉගෙනුම් ද්‍රව්‍ය.">
         Direct student-led O/L seminars, emergency flood relief, rural school aid, and free Science &amp; Mathematics study materials for students across Sri Lanka.
       </p>
       <div class="hero-actions">
-        <a href="projects.html#upcoming-seminars" class="btn btn--primary btn--lg">
-          <svg class="lucide lucide-heart-handshake icon-sm" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9"/><path d="m14 15 2 2"/><path d="m17 12 2 2"/></svg>
+        <a href="projects.html#upcoming-seminars" class="btn-hero-primary">
           <span data-en="Support a Cause" data-si="ආධාර කරන්න">Support a Cause</span>
         </a>
-        <a href="#study-hub-section" class="btn btn--outline-white btn--lg">
-          <svg class="lucide lucide-book-open icon-sm" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <a href="#study-hub-section" class="btn-hero-outline">
           <span data-en="Free O/L Study Hub" data-si="නොමිලේ අධ්‍යාපන පියස">Free O/L Study Hub</span>
         </a>
       </div>
       <div class="hero-trust-bar">
-        <div class="hero-trust-item"><svg class="lucide lucide-check icon-sm text-accent" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <span data-en="100% Free Study Materials" data-si="100% නොමිලේ ඉගෙනුම් ද්‍රව්‍ය">100% Free Study Materials</span></div>
-        <div class="hero-trust-item"><svg class="lucide lucide-check icon-sm text-accent" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <span data-en="Direct Volunteer Relief" data-si="සෘජු ස්වේච්ඡා සහන">Direct Volunteer Relief</span></div>
-        <div class="hero-trust-item"><svg class="lucide lucide-check icon-sm text-accent" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <span data-en="EN &amp; සිං Bilingual" data-si="සිංහල සහ ඉංග්‍රීසි ද්විභාෂා">EN &amp; සිං Bilingual</span></div>
+        <div class="hero-trust-item"><span class="hero-check-mark" aria-hidden="true">&#10003;</span> <span data-en="100% Free Study Materials" data-si="100% නොමිලේ ඉගෙනුම් ද්‍රව්‍ය">100% Free Study Materials</span></div>
+        <div class="hero-trust-item"><span class="hero-check-mark" aria-hidden="true">&#10003;</span> <span data-en="Direct Volunteer Relief" data-si="සෘජු ස්වේච්ඡා සහන">Direct Volunteer Relief</span></div>
+        <div class="hero-trust-item"><span class="hero-check-mark" aria-hidden="true">&#10003;</span> <span data-en="EN &amp; සිං Bilingual" data-si="සිංහල සහ ඉංග්‍රීසි ද්විභාෂා">EN &amp; සිං Bilingual</span></div>
       </div>
     </div>
 
     <div class="hero-visual">
-      <div class="hero-photo-collage">
-        <div class="hero-photo-main">
-          <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1000&auto=format&fit=crop&q=80" alt="Student volunteers leading an O/L Science and Mathematics revision seminar" loading="eager" onerror="this.onerror=null; this.src='assets/images/logo-dark.png';">
-          <span class="hero-photo-caption" data-en="O/L Revision Seminars &bull; Southern Province" data-si="සා/පෙළ පුනරීක්ෂණ සම්මන්ත්‍රණ &bull; දකුණු පළාත">O/L Revision Seminars &bull; Southern Province</span>
-        </div>
-        <div class="hero-photo-subgrid">
-          <div class="hero-photo-sub">
-            <img src="https://images.unsplash.com/photo-1547683905-f686c993aae5?w=700&auto=format&fit=crop&q=80" alt="Flood recovery and school cleanup volunteer mission" loading="eager" onerror="this.onerror=null; this.src='assets/images/logo-dark.png';">
-            <span data-en="Flood Relief" data-si="ගංවතුර සහන">Flood Relief</span>
-          </div>
-          <div class="hero-photo-sub">
-            <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=700&auto=format&fit=crop&q=80" alt="School library books and lab apparatus donated to rural schools" loading="eager" onerror="this.onerror=null; this.src='assets/images/logo-dark.png';">
-            <span data-en="School Aid" data-si="පාසල් ආධාර">School Aid</span>
-          </div>
-        </div>
+      <div class="hero-sculpted-photo">
+        <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1200&auto=format&fit=crop&q=85" alt="Student volunteers leading an O/L Science and Mathematics revision seminar" loading="eager" onerror="this.onerror=null; this.src='assets/images/logo-dark.png';">
       </div>
 
-      <div class="hero-stats-strip">
+      <div class="hero-stats-card">
         <div>
           <span class="hero-stat-num">15+</span>
           <span class="hero-stat-lbl" data-en="Missions" data-si="මෙහෙයුම්">Missions</span>
